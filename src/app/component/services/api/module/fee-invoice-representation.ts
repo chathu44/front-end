@@ -4,7 +4,7 @@ export interface FeeInvoiceRepresentation {
   billingMonth?: string;
   amount?: number | string;
   dueDate?: string | null;
-  
+
   child?: any;
   enrollment?: any;
   parent?: any;

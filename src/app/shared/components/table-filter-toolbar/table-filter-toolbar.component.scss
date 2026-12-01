@@ -134,7 +134,6 @@
   font-weight: 600;
 }
 
-/* The filter panel floats over the table and never pushes the table down. */
 .filter-popover {
   position: absolute;
   top: calc(100% + 0.45rem);
@@ -206,7 +205,6 @@
   color: #344054;
 }
 
-/* A single horizontal strip keeps a long list of filters compact. */
 .filter-fields-strip {
   display: flex;
   align-items: stretch;

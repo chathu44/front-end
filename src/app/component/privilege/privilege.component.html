@@ -167,9 +167,6 @@
                         }
                       : '$sort_privilege_1'
                       : '$sort_privilege_1_direction'
-                    | tablePaginate
-                      : privilegeTablePagination1.page
-                      : privilegeTablePagination1.pageSize
                 "
                 [class.selected-group-row]="selectedGroupId === g.id"
                 (click)="selectedGroupId = g.id!; onGroupChange()"
@@ -206,6 +203,7 @@
                       <i class="bi bi-sliders"></i>
                     </button>
                     <button
+                      *ngIf="g.groupName?.toLowerCase() !== 'administrators'"
                       type="button"
                       class="privilege-icon-btn delete-action"
                       title="Delete group"
@@ -235,11 +233,68 @@
               </tr>
             </tbody>
           </table>
-          <app-table-pagination
-            #privilegeTablePagination1
-            [totalItems]="privilegeTableToolbar1.filteredCount"
-            [resetKey]="tableFilters"
-          ></app-table-pagination>
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+            *ngIf="totalElements > 0"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <label class="mb-0" for="privilegePageSize">Rows</label>
+              <select
+                id="privilegePageSize"
+                class="form-select form-select-sm w-auto"
+                (change)="changePageSize($event)"
+              >
+                <option
+                  *ngFor="let option of pageSizeOptions"
+                  [value]="option"
+                  [selected]="option === pageSize"
+                >
+                  {{ option }}
+                </option>
+              </select>
+              <span
+                >Page {{ page + 1 }} of {{ totalPages }} ({{
+                  totalElements
+                }}
+                groups)</span
+              >
+            </div>
+            <nav>
+              <ul class="pagination mb-0">
+                <li class="page-item" [class.disabled]="page === 0">
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(page - 1)"
+                  >
+                    Previous
+                  </button>
+                </li>
+                <li
+                  class="page-item"
+                  *ngFor="let pageNo of pageNumbers"
+                  [class.active]="pageNo === page"
+                >
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(pageNo)"
+                  >
+                    {{ pageNo + 1 }}
+                  </button>
+                </li>
+                <li class="page-item" [class.disabled]="page >= totalPages - 1">
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(page + 1)"
+                  >
+                    Next
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
         </div>
       </div>
     </div>
@@ -281,8 +336,9 @@
                 ><i class="bi bi-shield-check"></i
               ></span>
               <div>
-                <strong>{{ assignedPrivileges.length }}</strong
-                ><small>Assigned permissions</small>
+                <strong>{{ assignedPrivileges.length }}</strong><small
+                  >Assigned permissions</small
+                >
               </div>
             </div>
             <div class="summary-line">
@@ -290,8 +346,9 @@
                 ><i class="bi bi-person-check"></i
               ></span>
               <div>
-                <strong>{{ assignedUsers.length }}</strong
-                ><small>Assigned users</small>
+                <strong>{{ assignedUsers.length }}</strong><small
+                  >Assigned users</small
+                >
               </div>
             </div>
             <p class="group-help-text mb-0">
@@ -405,12 +462,18 @@
           </div>
           <div class="section-heading-copy">
             <h2>Group Users</h2>
-            <p>Assign users to this group so its permissions can be applied.</p>
+            <p *ngIf="selectedGroupName.toLowerCase() !== 'administrators'">
+              Assign users to this group so its permissions can be applied.
+            </p>
+            <p *ngIf="selectedGroupName.toLowerCase() === 'administrators'">
+              Administrator membership is managed only through Admin Management.
+            </p>
           </div>
           <button
             type="button"
             class="btn privilege-primary-btn save-section-btn"
             (click)="saveUsers()"
+            [disabled]="selectedGroupName.toLowerCase() === 'administrators'"
           >
             <i class="bi bi-save me-1"></i>Save Users
           </button>
@@ -438,6 +501,9 @@
                       class="list-action-btn add-action"
                       title="Assign user"
                       (click)="assignUser(item)"
+                      [disabled]="
+                        selectedGroupName.toLowerCase() === 'administrators'
+                      "
                     >
                       <i class="bi bi-plus-lg"></i><span>Add</span>
                     </button>
@@ -468,6 +534,9 @@
                       class="list-action-btn remove-action"
                       title="Remove user"
                       (click)="unassignUser(item)"
+                      [disabled]="
+                        selectedGroupName.toLowerCase() === 'administrators'
+                      "
                     >
                       <i class="bi bi-dash-lg"></i><span>Remove</span>
                     </button>
@@ -542,7 +611,7 @@
         rows="3"
         [(ngModel)]="groupForm.groupDescription"
         name="groupDescription"
-        maxlength="500"
+        maxlength="255"
         #groupDescription="ngModel"
         [ngModelOptions]="{ standalone: true }"
         placeholder="Describe what this group is allowed to manage"

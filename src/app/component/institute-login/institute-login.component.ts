@@ -11,7 +11,7 @@ import { ToastService } from '../services/toast.service';
   styleUrls: ['./institute-login.component.scss'],
 })
 export class InstituteLoginComponent implements OnInit {
-  loginObj: LoginRepresentation = { login: 'admin', password: 'password' };
+  loginObj: LoginRepresentation = { login: '', password: '' };
   error = '';
   loading = false;
   showPassword = false;
@@ -20,8 +20,8 @@ export class InstituteLoginComponent implements OnInit {
     private userService: UserService,
     private userAuthService: UserAuthService,
     private router: Router,
-    private toast: ToastService
-  ) { }
+    private toast: ToastService,
+  ) {}
 
   ngOnInit(): void {
     if (this.userAuthService.isLoggedIn()) {
@@ -45,46 +45,47 @@ export class InstituteLoginComponent implements OnInit {
           this.router.navigate(['/dashboard']);
         };
         if (user?.id) {
-  this.userService.getAuthIds(user.id).subscribe({
-    next: (ids) => {
-      console.log('Permissions received after login:', ids);
+          this.userService.getAuthIds(user.id).subscribe({
+            next: (ids) => {
+              console.log('Permissions received after login:', ids);
 
-      go();
+              go();
 
-      if (!Array.isArray(ids) || ids.length === 0) {
-        this.toast.error(
-          'Login succeeded, but no permissions were returned. Check the user permission assignments.'
-        );
-      }
-    },
+              if (!Array.isArray(ids) || ids.length === 0) {
+                this.toast.error(
+                  'Login succeeded, but no permissions were returned. Check the user permission assignments.',
+                );
+              }
+            },
 
-    error: (err) => {
-      console.error('Failed to load permissions:', err);
+            error: (err) => {
+              console.error('Failed to load permissions:', err);
 
-      this.userAuthService.setAuthIds([]);
+              this.userAuthService.setAuthIds([]);
 
-      this.toast.error(
-        `Permission loading failed. HTTP status: ${err.status || 'unknown'}. Check the Network tab.`
-      );
+              this.toast.error(
+                `Permission loading failed. HTTP status: ${err.status || 'unknown'}. Check the Network tab.`,
+              );
 
-      go();
-    }
-  });
-} else {
-  console.error('The login response does not contain a user ID.');
-  go();
-}
+              go();
+            },
+          });
+        } else {
+          console.error('The login response does not contain a user ID.');
+          go();
+        }
       },
       error: (err) => {
         this.loading = false;
-        this.error = err.status === 0
-          ? 'Cannot connect to server at http://localhost:8010'
-          : (err.error?.message || 'Login failed');
+        this.error =
+          err.status === 0
+            ? 'Cannot connect to server at http://localhost:8010'
+            : err.error?.message || 'Login failed';
         this.toast.error(this.error);
       },
       complete: () => {
         this.loading = false;
-      }
+      },
     });
   }
 }

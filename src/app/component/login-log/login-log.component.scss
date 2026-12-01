@@ -1,0 +1,342 @@
+.login-log-page {
+  color: #1f2937;
+}
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.page-eyebrow {
+  color: #5575a4;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  margin-bottom: 7px;
+}
+.page-title {
+  font-size: 28px;
+  font-weight: 750;
+  color: #202d40;
+}
+.page-subtitle {
+  color: #758195;
+  font-size: 14px;
+}
+.refresh-btn {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.login-stat {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 19px;
+  background: #fff;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(24, 45, 75, 0.045);
+}
+.stat-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  font-size: 19px;
+}
+.stat-blue {
+  background: #eaf2ff;
+  color: #4775b7;
+}
+.stat-green {
+  background: #e7f6ef;
+  color: #27845a;
+}
+.stat-amber {
+  background: #fff4df;
+  color: #b88023;
+}
+.stat-purple {
+  background: #f1edff;
+  color: #7961b2;
+}
+.login-stat small {
+  display: block;
+  color: #7a879a;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.login-stat strong {
+  display: block;
+  color: #26364c;
+  font-size: 23px;
+  line-height: 1.1;
+}
+.login-table-card {
+  background: #fff;
+  border: 1px solid #e7edf4;
+  border-radius: 17px;
+  box-shadow: 0 7px 25px rgba(24, 45, 75, 0.05);
+  overflow: hidden;
+}
+.table-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 19px 22px;
+  border-bottom: 1px solid #edf1f6;
+}
+.table-card-heading h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 750;
+  color: #26364c;
+}
+.table-card-heading h2 i {
+  color: #5277ab;
+}
+.table-card-heading p {
+  margin: 0;
+  color: #8993a2;
+  font-size: 12px;
+}
+.record-total {
+  color: #8290a2;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 15px 21px;
+}
+.search-wrap {
+  position: relative;
+  flex: 1 1 280px;
+}
+.search-wrap i {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #91a0b3;
+}
+.search-wrap .form-control {
+  height: 40px;
+  padding-left: 38px;
+}
+.filter-select {
+  width: auto;
+  min-width: 155px;
+  height: 40px;
+  border-color: #e1e7ef;
+  border-radius: 9px;
+  font-size: 12px;
+  color: #53647a;
+}
+.reset-btn {
+  height: 40px;
+  border: 1px solid #e3e9f1;
+  border-radius: 9px;
+  color: #64748b;
+  font-size: 12px;
+}
+.login-table thead th {
+  padding: 13px 14px;
+  background: #f7f9fc;
+  border-color: #edf1f6;
+  color: #758196;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.login-table tbody td {
+  padding: 13px 14px;
+  border-color: #f0f3f7;
+  color: #4b596e;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.login-table tbody tr:hover {
+  background: #fbfcfe;
+}
+.log-id-chip {
+  display: inline-block;
+  background: #f0f4fa;
+  color: #58708f;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 750;
+}
+.account-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.account-avatar {
+  width: 31px;
+  height: 31px;
+  border-radius: 10px;
+  background: #eaf2fb;
+  color: #5377aa;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.account-cell strong {
+  display: block;
+  color: #334257;
+  font-size: 12px;
+  font-weight: 700;
+}
+.account-cell small {
+  display: block;
+  color: #9aa4b2;
+  font-size: 10px;
+  margin-top: 2px;
+}
+.type-chip {
+  display: inline-block;
+  border-radius: 20px;
+  background: #eaf2ff;
+  color: #4d70a5;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.type-chip.type-guest {
+  background: #fff4e7;
+  color: #aa732b;
+}
+.ip-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px !important;
+  color: #738197 !important;
+}
+.session-chip {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.session-active {
+  background: #e6f6ee;
+  color: #2e865e;
+}
+.session-completed {
+  background: #eff2f6;
+  color: #637187;
+}
+.session-failed {
+  background: #fff0ef;
+  color: #b84e49;
+}
+.empty-state {
+  text-align: center;
+  padding: 38px 12px !important;
+  color: #8a97a8 !important;
+}
+.empty-state i {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+.empty-state strong,
+.empty-state span {
+  display: block;
+}
+.empty-state strong {
+  color: #526176;
+  margin-bottom: 4px;
+}
+.empty-state span {
+  font-size: 12px;
+}
+.loading-state {
+  text-align: center;
+  padding: 30px;
+  color: #7d8999;
+  font-size: 13px;
+}
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 17px;
+  padding: 14px 20px;
+  border-top: 1px solid #edf1f6;
+  color: #79879a;
+  font-size: 12px;
+}
+.pagination-bar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pagination-bar select {
+  width: 80px;
+}
+.pagination-actions {
+  display: flex;
+  gap: 7px;
+}
+.pagination-actions .btn {
+  border: 1px solid #e3e9f1;
+  color: #56677e;
+  border-radius: 8px;
+}
+.activity-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 13px 21px;
+  border-top: 1px solid #edf1f6;
+  background: #fbfcfe;
+  color: #778598;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.activity-note i {
+  color: #6283b2;
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  .page-title {
+    font-size: 24px;
+  }
+  .filter-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .search-wrap {
+    flex-basis: auto;
+  }
+  .filter-select {
+    width: 100%;
+  }
+  .reset-btn {
+    width: 100%;
+  }
+  .pagination-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .pagination-actions {
+    width: 100%;
+  }
+  .pagination-actions .btn {
+    flex: 1;
+  }
+}

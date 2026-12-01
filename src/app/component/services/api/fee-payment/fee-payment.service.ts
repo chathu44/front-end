@@ -16,8 +16,16 @@ export class FeePaymentService {
 
   constructor(private http: HttpClient) {}
 
-  getInvoices(): Observable<any> {
-    return this.http.get(this.invoiceUrl);
+  getInvoices(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.invoiceUrl);
+    }
+    return this.http.get(this.invoiceUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   getInvoiceById(id: string | number): Observable<any> {
@@ -35,8 +43,16 @@ export class FeePaymentService {
     return this.http.put(`${this.invoiceUrl}/${id}`, invoice);
   }
 
-  getPayments(): Observable<any> {
-    return this.http.get(this.paymentUrl);
+  getPayments(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.paymentUrl);
+    }
+    return this.http.get(this.paymentUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   getPaymentById(id: string | number): Observable<any> {

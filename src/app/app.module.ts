@@ -32,10 +32,11 @@ import { FeePaymentComponent } from './component/fee-payment/fee-payment.compone
 import { StaffComponent } from './component/staff/staff.component';
 import { ReportComponent } from './component/report/report.component';
 import { TableColumnFilterPipe } from './shared/pipes/table-column-filter.pipe';
-import { TablePaginatePipe } from './shared/pipes/table-paginate.pipe';
 import { TableFilterToolbarComponent } from './shared/components/table-filter-toolbar/table-filter-toolbar.component';
-import { TablePaginationComponent } from './shared/components/table-pagination/table-pagination.component';
 import { TableSortHeaderDirective } from './shared/directives/table-sort-header.directive';
+import { AdminComponent } from './component/admin/admin.component';
+import { LoginLogComponent } from './component/login-log/login-log.component';
+import { UserComponent } from './component/user/user.component';
 
 @NgModule({
   declarations: [
@@ -62,10 +63,11 @@ import { TableSortHeaderDirective } from './shared/directives/table-sort-header.
     StaffComponent,
     ReportComponent,
     TableColumnFilterPipe,
-    TablePaginatePipe,
     TableFilterToolbarComponent,
-    TablePaginationComponent,
     TableSortHeaderDirective,
+    AdminComponent,
+    LoginLogComponent,
+    UserComponent,
   ],
   imports: [
     BrowserModule,

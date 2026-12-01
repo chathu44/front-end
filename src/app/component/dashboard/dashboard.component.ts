@@ -11,7 +11,10 @@ import { catchError, map } from 'rxjs/operators';
 
 import { DashboardService } from '../services/api/dashboard/dashboard.service';
 import { DashboardRepresentation } from '../services/api/module/dashboard-representation';
-import { normalizeLookupName, resolveRecordStatusName } from '../services/lookup-utils';
+import {
+  normalizeLookupName,
+  resolveRecordStatusName,
+} from '../services/lookup-utils';
 import {
   AuthIds,
   PermissionHelperService,
@@ -63,10 +66,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
   payments: any[] = [];
   incidents: any[] = [];
   children: any[] = [];
+  upcomingBirthdays: any[] = [];
   parents: any[] = [];
   staff: any[] = [];
   statuses: any[] = [];
   notifications: DashboardRepresentation[] = [];
+  displayedNotifications: DashboardRepresentation[] = [];
+
+  notificationPage = 0;
+  notificationPageSize = 5;
+  notificationTotalPages = 0;
+  notificationTotalElements = 0;
+  notificationPageSizeOptions = [5, 10, 20];
 
   checkedInAttendance: any[] = [];
   dashboardChildFilterOptions: any[] = [];
@@ -89,11 +100,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.tableUnpaidInvoiceSource = this.unpaidInvoices;
     this.tableUnpaidPaymentSource = this.payments;
-    this.tableUnpaidInvoiceRows = (this.unpaidInvoices || []).map((invoice: any) => ({
-      ...invoice,
-      _tableBalance: this.outstandingBalance(invoice),
-      _tableStatus: (invoice.dueDate ?? invoice.due_date ?? '') < this.today ? 'Overdue' : 'Outstanding',
-    }));
+    this.tableUnpaidInvoiceRows = (this.unpaidInvoices || []).map(
+      (invoice: any) => ({
+        ...invoice,
+        _tableBalance: this.outstandingBalance(invoice),
+        _tableStatus:
+          (invoice.dueDate ?? invoice.due_date ?? '') < this.today
+            ? 'Overdue'
+            : 'Outstanding',
+      }),
+    );
 
     return this.tableUnpaidInvoiceRows;
   }
@@ -117,7 +133,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ];
 
   readonly today = this.localDate(new Date());
-
   constructor(
     private dashboardService: DashboardService,
     private permissionHelper: PermissionHelperService,
@@ -218,6 +233,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             new Date(b.sentDate ?? b.sent_date ?? 0).getTime() -
             new Date(a.sentDate ?? a.sent_date ?? 0).getTime(),
         );
+        this.loadNotificationPage();
         this.recalculateDashboardMetrics();
         this.loading = false;
 
@@ -237,15 +253,24 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  private filterLookupRecords(records: any[], allowedStatuses: string[]): any[] {
-    const allowed = new Set(allowedStatuses.map((value) => normalizeLookupName(value)));
+  private filterLookupRecords(
+    records: any[],
+    allowedStatuses: string[],
+  ): any[] {
+    const allowed = new Set(
+      allowedStatuses.map((value) => normalizeLookupName(value)),
+    );
     return (records || []).filter((record: any) => {
-      const statusName = normalizeLookupName(resolveRecordStatusName(record, this.statuses));
+      const statusName = normalizeLookupName(
+        resolveRecordStatusName(record, this.statuses),
+      );
       return allowed.has(statusName);
     });
   }
 
   private recalculateDashboardMetrics(): void {
+    this.updateUpcomingBirthdays();
+
     this.checkedInAttendance = this.attendances.filter((item: any) => {
       const checkIn =
         item.checkInTime ?? item.check_in_time ?? item.checkIn ?? item.check_in;
@@ -352,6 +377,121 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.unreadNotificationsCount = this.notifications.filter(
       (item: any) => !Boolean(item.readStatus ?? item.read_status),
     ).length;
+  }
+
+  private updateUpcomingBirthdays(): void {
+    const todayDate = this.parseLocalDate(this.today);
+    const oneMonthAhead = this.addOneCalendarMonth(todayDate);
+    const inactiveStatuses = new Set([
+      'withdrawn',
+      'graduated',
+      'inactive',
+      'deleted',
+      'archived',
+      'discontinued',
+    ]);
+
+    this.upcomingBirthdays = (this.children || [])
+      .map((child: any) => {
+        const statusName = normalizeLookupName(
+          resolveRecordStatusName(child, this.statuses),
+        );
+
+        if (inactiveStatuses.has(statusName)) {
+          return null;
+        }
+
+        const dateOfBirth = this.dateOnly(
+          child.dateOfBirth ?? child.date_of_birth ?? child.dob,
+        );
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth);
+
+        if (!match) {
+          return null;
+        }
+
+        const birthYear = Number(match[1]);
+        const birthMonth = Number(match[2]);
+        const birthDay = Number(match[3]);
+
+        if (
+          !birthYear ||
+          birthYear > todayDate.getFullYear() ||
+          birthMonth < 1 ||
+          birthMonth > 12 ||
+          birthDay < 1 ||
+          birthDay > new Date(2000, birthMonth, 0).getDate()
+        ) {
+          return null;
+        }
+
+        let nextBirthday = this.birthdayInYear(
+          birthMonth,
+          birthDay,
+          todayDate.getFullYear(),
+        );
+
+        if (nextBirthday.getTime() < todayDate.getTime()) {
+          nextBirthday = this.birthdayInYear(
+            birthMonth,
+            birthDay,
+            todayDate.getFullYear() + 1,
+          );
+        }
+
+        if (nextBirthday.getTime() > oneMonthAhead.getTime()) {
+          return null;
+        }
+
+        const daysUntil = Math.round(
+          (nextBirthday.getTime() - todayDate.getTime()) / 86400000,
+        );
+
+        return {
+          ...child,
+          nextBirthday,
+          turningAge: nextBirthday.getFullYear() - birthYear,
+          daysUntil,
+          countdownLabel:
+            daysUntil === 0
+              ? 'Today'
+              : daysUntil === 1
+                ? 'Tomorrow'
+                : `In ${daysUntil} days`,
+        };
+      })
+      .filter((child: any) => child !== null)
+      .sort(
+        (a: any, b: any) => a.nextBirthday.getTime() - b.nextBirthday.getTime(),
+      );
+  }
+
+  private parseLocalDate(value: string): Date {
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  private addOneCalendarMonth(date: Date): Date {
+    const targetMonth = date.getMonth() + 1;
+    const targetYear = date.getFullYear() + Math.floor(targetMonth / 12);
+    const normalizedMonth = targetMonth % 12;
+    const lastDayOfTargetMonth = new Date(
+      targetYear,
+      normalizedMonth + 1,
+      0,
+    ).getDate();
+
+    return new Date(
+      targetYear,
+      normalizedMonth,
+      Math.min(date.getDate(), lastDayOfTargetMonth),
+    );
+  }
+
+  private birthdayInYear(month: number, day: number, year: number): Date {
+    const lastDayOfMonth = new Date(year, month, 0).getDate();
+
+    return new Date(year, month - 1, Math.min(day, lastDayOfMonth));
   }
 
   private safeList(request: Observable<any>, label: string): Observable<any[]> {
@@ -636,6 +776,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.notificationObj = this.emptyNotification();
 
         this.showMessage('Notification saved successfully.');
+        this.notificationPage = 0;
 
         this.loadDashboard(false);
       },
@@ -677,8 +818,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .updateNotification(notification.id, payload)
       .subscribe({
         next: () => {
-          notification.readStatus = true;
-          notification.read_status = true;
+          const notificationId = String(notification.id);
+          this.notifications = this.notifications.map((item: any) =>
+            String(item.id) === notificationId
+              ? { ...item, readStatus: true, read_status: true }
+              : item,
+          );
+          this.displayedNotifications = this.displayedNotifications.map(
+            (item: any) =>
+              String(item.id) === notificationId
+                ? { ...item, readStatus: true, read_status: true }
+                : item,
+          );
+          this.unreadNotificationsCount = this.notifications.filter(
+            (item: any) => !Boolean(item.readStatus ?? item.read_status),
+          ).length;
 
           this.showMessage('Notification marked as read.');
         },
@@ -900,5 +1054,68 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private showMessage(message: string, isError = false): void {
     this.message = message;
     this.messageIsError = isError;
+  }
+
+  private loadNotificationPage(): void {
+    this.dashboardService
+      .getNotifications(this.notificationPage, this.notificationPageSize)
+      .subscribe({
+        next: (response: any) => {
+          const list = response?.data?.dataList || [];
+          const totalPages = response?.data?.totalPages || 0;
+
+          if (
+            list.length === 0 &&
+            this.notificationPage > 0 &&
+            this.notificationPage >= totalPages
+          ) {
+            this.notificationPage = Math.max(totalPages - 1, 0);
+            this.loadNotificationPage();
+            return;
+          }
+
+          this.displayedNotifications = list.sort(
+            (a: any, b: any) =>
+              new Date(b.sentDate ?? b.sent_date ?? 0).getTime() -
+              new Date(a.sentDate ?? a.sent_date ?? 0).getTime(),
+          );
+          this.notificationPage = response?.data?.page ?? this.notificationPage;
+          this.notificationTotalPages = totalPages;
+          this.notificationTotalElements = response?.data?.totalElements || 0;
+        },
+        error: (error: any) => {
+          console.error('Failed to load notification page:', error);
+          this.displayedNotifications = [];
+          this.notificationTotalPages = 0;
+          this.notificationTotalElements = 0;
+        },
+      });
+  }
+
+  goToNotificationPage(nextPage: number): void {
+    if (
+      nextPage < 0 ||
+      nextPage >= this.notificationTotalPages ||
+      nextPage === this.notificationPage
+    ) {
+      return;
+    }
+    this.notificationPage = nextPage;
+    this.loadNotificationPage();
+  }
+
+  changeNotificationPageSize(event: Event): void {
+    this.notificationPageSize = Number(
+      (event.target as HTMLSelectElement).value,
+    );
+    this.notificationPage = 0;
+    this.loadNotificationPage();
+  }
+
+  get notificationPageNumbers(): number[] {
+    return Array.from(
+      { length: this.notificationTotalPages },
+      (_, index) => index,
+    );
   }
 }

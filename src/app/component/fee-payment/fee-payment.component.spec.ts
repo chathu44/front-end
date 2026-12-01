@@ -8,7 +8,7 @@ describe('FeePaymentComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [FeePaymentComponent]
+      declarations: [FeePaymentComponent],
     });
     fixture = TestBed.createComponent(FeePaymentComponent);
     component = fixture.componentInstance;

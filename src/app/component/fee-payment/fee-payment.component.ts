@@ -6,7 +6,10 @@ import { FeePaymentService } from '../services/api/fee-payment/fee-payment.servi
 import { FeeInvoiceRepresentation } from '../services/api/module/fee-invoice-representation';
 import { FeePaymentRepresentation } from '../services/api/module/fee-payment-representation';
 import { FeeDocumentService } from '../services/api/fee-payment/fee-document.service';
-import { normalizeLookupName, resolveRecordStatusName } from '../services/lookup-utils';
+import {
+  normalizeLookupName,
+  resolveRecordStatusName,
+} from '../services/lookup-utils';
 import {
   AuthIds,
   PermissionHelperService,
@@ -100,6 +103,20 @@ export class FeePaymentComponent implements OnInit {
 
   readonly currencyCode = 'LKR';
   readonly maxAmount = 99999999.99;
+  displayedInvoices: FeeInvoiceRepresentation[] = [];
+  displayedPayments: FeePaymentRepresentation[] = [];
+
+  invoicePage = 0;
+  invoicePageSize = 5;
+  invoiceTotalPages = 0;
+  invoiceTotalElements = 0;
+  invoicePageSizeOptions = [5, 10, 20];
+
+  paymentPage = 0;
+  paymentPageSize = 5;
+  paymentTotalPages = 0;
+  paymentTotalElements = 0;
+  paymentPageSizeOptions = [5, 10, 20];
 
   constructor(
     private feeService: FeePaymentService,
@@ -228,14 +245,18 @@ export class FeePaymentComponent implements OnInit {
 
   private refreshChildFilterOptions(): void {
     this.childFilterOptions = this.childOptions.filter((child: any) => {
-      const statusName = normalizeLookupName(resolveRecordStatusName(child, this.statusRows));
+      const statusName = normalizeLookupName(
+        resolveRecordStatusName(child, this.statusRows),
+      );
       return ['active', 'withdrawn', 'graduated'].includes(statusName);
     });
   }
 
   private refreshStaffFilterOptions(): void {
     this.staffFilterOptions = this.staffOptions.filter((staff: any) => {
-      const statusName = normalizeLookupName(resolveRecordStatusName(staff, this.statusRows));
+      const statusName = normalizeLookupName(
+        resolveRecordStatusName(staff, this.statusRows),
+      );
       return ['active', 'inactive'].includes(statusName);
     });
   }
@@ -282,19 +303,44 @@ export class FeePaymentComponent implements OnInit {
   refreshInvoices(): void {
     this.loadingInvoices = true;
 
+    this.feeService.getInvoices().subscribe({
+      next: (response: any) => {
+        this.invoices = this.unwrapList(response);
+        this.invoiceRowsSubject.next(this.invoices);
+      },
+      error: (error: any) => {
+        console.error('Failed to load all fee invoices:', error);
+        this.invoices = [];
+        this.invoiceRowsSubject.next([]);
+      },
+    });
+
     this.feeService
-      .getInvoices()
-      .pipe(map((response: any) => this.unwrapList(response)))
+      .getInvoices(this.invoicePage, this.invoicePageSize)
       .subscribe({
-        next: (rows: FeeInvoiceRepresentation[]) => {
-          this.invoices = rows;
-          this.invoiceRowsSubject.next(rows);
+        next: (response: any) => {
+          const list = this.unwrapList(response);
+          const totalPages = response?.data?.totalPages || 0;
+          if (
+            list.length === 0 &&
+            this.invoicePage > 0 &&
+            this.invoicePage >= totalPages
+          ) {
+            this.invoicePage = Math.max(totalPages - 1, 0);
+            this.refreshInvoices();
+            return;
+          }
+          this.displayedInvoices = list;
+          this.invoicePage = response?.data?.page ?? this.invoicePage;
+          this.invoiceTotalPages = totalPages;
+          this.invoiceTotalElements = response?.data?.totalElements || 0;
           this.loadingInvoices = false;
         },
         error: (error: any) => {
           console.error('Failed to load fee invoices:', error);
-          this.invoices = [];
-          this.invoiceRowsSubject.next([]);
+          this.displayedInvoices = [];
+          this.invoiceTotalPages = 0;
+          this.invoiceTotalElements = 0;
           this.loadingInvoices = false;
           this.showMessage(
             'Could not load invoices. Check the fee-invoice API endpoint.',
@@ -307,18 +353,42 @@ export class FeePaymentComponent implements OnInit {
   refreshPayments(): void {
     this.loadingPayments = true;
 
+    this.feeService.getPayments().subscribe({
+      next: (response: any) => {
+        this.payments = this.unwrapList(response);
+      },
+      error: (error: any) => {
+        console.error('Failed to load all fee payments:', error);
+        this.payments = [];
+      },
+    });
+
     this.feeService
-      .getPayments()
-      .pipe(map((response: any) => this.unwrapList(response)))
+      .getPayments(this.paymentPage, this.paymentPageSize)
       .subscribe({
-        next: (rows: FeePaymentRepresentation[]) => {
-          this.payments = rows;
-          this.invoiceRowsSubject.next(this.invoices);
+        next: (response: any) => {
+          const list = this.unwrapList(response);
+          const totalPages = response?.data?.totalPages || 0;
+          if (
+            list.length === 0 &&
+            this.paymentPage > 0 &&
+            this.paymentPage >= totalPages
+          ) {
+            this.paymentPage = Math.max(totalPages - 1, 0);
+            this.refreshPayments();
+            return;
+          }
+          this.displayedPayments = list;
+          this.paymentPage = response?.data?.page ?? this.paymentPage;
+          this.paymentTotalPages = totalPages;
+          this.paymentTotalElements = response?.data?.totalElements || 0;
           this.loadingPayments = false;
         },
         error: (error: any) => {
           console.error('Failed to load fee payments:', error);
-          this.payments = [];
+          this.displayedPayments = [];
+          this.paymentTotalPages = 0;
+          this.paymentTotalElements = 0;
           this.loadingPayments = false;
           this.showMessage(
             'Could not load payments. Check the fee-payment API endpoint.',
@@ -743,25 +813,31 @@ export class FeePaymentComponent implements OnInit {
       status: paidStatusId,
     };
 
+    const wasAdding = this.paymentMode === 'add';
+    const completesInvoice = amount >= balance - 0.001;
+
     this.saving = true;
 
-    const request =
-      this.paymentMode === 'add'
-        ? this.feeService.createPayment(payload)
-        : this.feeService.updatePayment(payload.id!, payload);
+    const request = wasAdding
+      ? this.feeService.createPayment(payload)
+      : this.feeService.updatePayment(payload.id!, payload);
 
     request.subscribe({
       next: () => {
         this.saving = false;
         const savedInvoiceId = invoiceId;
 
+        this.newPayment();
+
+        const paymentAction = wasAdding
+          ? 'Payment recorded'
+          : 'Payment updated';
         this.showMessage(
-          this.paymentMode === 'add'
-            ? 'Payment recorded successfully.'
-            : 'Payment updated successfully.',
+          completesInvoice
+            ? `${paymentAction} successfully. The linked invoice is fully paid. Any Pending enrollment linked to it has been activated automatically.`
+            : `${paymentAction} successfully. A Pending enrollment will remain Pending until its linked invoice is fully paid.`,
         );
 
-        this.newPayment();
         this.synchronizeInvoiceStatus(savedInvoiceId);
       },
       error: (error: any) => {
@@ -835,7 +911,7 @@ export class FeePaymentComponent implements OnInit {
     const cache = this.invoiceTableCache;
 
     if (
-      cache.invoices === this.invoices &&
+      cache.invoices === this.displayedInvoices &&
       cache.payments === this.payments &&
       cache.children === this.childOptions &&
       cache.search === term
@@ -844,8 +920,8 @@ export class FeePaymentComponent implements OnInit {
     }
 
     const source = !term
-      ? this.invoices
-      : this.invoices.filter((invoice: any) => {
+      ? this.displayedInvoices
+      : this.displayedInvoices.filter((invoice: any) => {
           const text = [
             invoice.invoiceCode,
             invoice.billingMonth,
@@ -859,7 +935,7 @@ export class FeePaymentComponent implements OnInit {
           return text.includes(term);
         });
 
-    cache.invoices = this.invoices;
+    cache.invoices = this.displayedInvoices;
     cache.payments = this.payments;
     cache.children = this.childOptions;
     cache.search = term;
@@ -877,7 +953,7 @@ export class FeePaymentComponent implements OnInit {
     const cache = this.paymentTableCache;
 
     if (
-      cache.payments === this.payments &&
+      cache.payments === this.displayedPayments &&
       cache.invoices === this.invoices &&
       cache.statuses === this.statusRows &&
       cache.search === term
@@ -886,8 +962,8 @@ export class FeePaymentComponent implements OnInit {
     }
 
     const source = !term
-      ? this.payments
-      : this.payments.filter((payment: any) => {
+      ? this.displayedPayments
+      : this.displayedPayments.filter((payment: any) => {
           const text = [
             this.invoiceLabelById(payment.invoice),
             payment.paymentMethod,
@@ -901,7 +977,7 @@ export class FeePaymentComponent implements OnInit {
           return text.includes(term);
         });
 
-    cache.payments = this.payments;
+    cache.payments = this.displayedPayments;
     cache.invoices = this.invoices;
     cache.statuses = this.statusRows;
     cache.search = term;
@@ -1255,5 +1331,47 @@ export class FeePaymentComponent implements OnInit {
   private showMessage(message: string, isError = false): void {
     this.message = message;
     this.messageIsError = isError;
+  }
+
+  goToInvoicePage(nextPage: number): void {
+    if (
+      nextPage < 0 ||
+      nextPage >= this.invoiceTotalPages ||
+      nextPage === this.invoicePage
+    )
+      return;
+    this.invoicePage = nextPage;
+    this.refreshInvoices();
+  }
+
+  changeInvoicePageSize(event: Event): void {
+    this.invoicePageSize = Number((event.target as HTMLSelectElement).value);
+    this.invoicePage = 0;
+    this.refreshInvoices();
+  }
+
+  get invoicePageNumbers(): number[] {
+    return Array.from({ length: this.invoiceTotalPages }, (_, index) => index);
+  }
+
+  goToPaymentPage(nextPage: number): void {
+    if (
+      nextPage < 0 ||
+      nextPage >= this.paymentTotalPages ||
+      nextPage === this.paymentPage
+    )
+      return;
+    this.paymentPage = nextPage;
+    this.refreshPayments();
+  }
+
+  changePaymentPageSize(event: Event): void {
+    this.paymentPageSize = Number((event.target as HTMLSelectElement).value);
+    this.paymentPage = 0;
+    this.refreshPayments();
+  }
+
+  get paymentPageNumbers(): number[] {
+    return Array.from({ length: this.paymentTotalPages }, (_, index) => index);
   }
 }

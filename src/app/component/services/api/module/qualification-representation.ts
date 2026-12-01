@@ -1,4 +1,4 @@
 export interface QualificationRepresentation {
-    id?:string,
-    qualificationName?:string,
+  id?: string;
+  qualificationName?: string;
 }

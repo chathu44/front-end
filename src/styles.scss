@@ -268,7 +268,6 @@ a:hover {
   border-bottom: none;
 }
 
-/* Soften legacy CRUD page chrome inside the new shell */
 .content-pane main.mt-5 {
   margin-top: 0 !important;
   padding-top: 0 !important;
@@ -296,8 +295,6 @@ a:hover {
   margin-bottom: 1rem;
 }
 
-/* Shared daycare module design system: Parents, Children, Rooms, Programs,
-   Enrollments, Attendance, Meals, Incidents and Privileges. */
 :root {
   --module-card-radius: 18px;
   --module-field-radius: 10px;
@@ -554,12 +551,6 @@ a:hover {
   }
 }
 
-/* --------------------------------------------------------------------------
-   Shared daycare-module design system
-   Keep form fields, ng-select controls, tables, cards and icon actions visually
-   consistent across Parents, Children, Classrooms, Programs, Enrollments,
-   Attendance, Meal Plans, Incidents and Privileges.
-   -------------------------------------------------------------------------- */
 :root {
   --daycare-ink: #1f2d43;
   --daycare-muted: #68778d;
@@ -748,8 +739,6 @@ a:hover {
   font-weight: 650;
 }
 
-/* One consistent ng-select size. Dropdown panel is appended to body and hence
-   has to be styled globally (component-scoped CSS cannot reach it). */
 .parent-page .ng-select,
 .child-page .ng-select,
 .classroom-page .ng-select,
@@ -847,8 +836,6 @@ a:hover {
   background: #e3f0ff;
 }
 
-/* Normalize visual rhythm for all module tables, including meal plans/records
-   and incident history that originally used different table treatments. */
 .parent-page .parent-table,
 .child-page .child-table,
 .classroom-page .classroom-table,
@@ -1040,7 +1027,6 @@ a:hover {
   }
 }
 
-/* Reusable click-to-sort table headings */
 .table thead th.table-sortable-header {
   cursor: pointer;
   user-select: none;
@@ -1083,4 +1069,224 @@ a:hover {
   color: #0f766e;
   opacity: 1;
   font-weight: 800;
+}
+
+:root {
+  --daycare-font-size: 0.86rem;
+  --daycare-control-height: 40px;
+  --daycare-heading-size: clamp(1.55rem, 2vw, 1.95rem);
+}
+
+.staff-page,
+.fee-page,
+.dashboard-page,
+.reports-page,
+.privilege-page {
+  color: var(--daycare-ink);
+  font-family: var(--font-ui), sans-serif;
+}
+
+.staff-page h1,
+.fee-page h1,
+.dashboard-page h1,
+.reports-page h1,
+.privilege-page h1,
+.staff-page .page-title,
+.fee-page .page-title,
+.dashboard-page .page-title,
+.reports-page .page-title,
+.privilege-page .page-title {
+  color: var(--daycare-ink);
+  font-family: var(--font-ui), sans-serif;
+  font-size: var(--daycare-heading-size);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.staff-page > header p,
+.fee-page > header p,
+.dashboard-page > header p,
+.reports-page .report-heading p,
+.privilege-page .page-subtitle {
+  color: var(--daycare-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.staff-page .staff-card,
+.staff-page .staff-table-card,
+.fee-page .fee-card,
+.fee-page .invoice-card,
+.fee-page .payment-card,
+.fee-page .table-card,
+.dashboard-page .dashboard-card,
+.dashboard-page .stat-card,
+.dashboard-page .dashboard-panel,
+.reports-page .report-card,
+.reports-page .chart-card,
+.privilege-page .privilege-card,
+.privilege-page .privilege-context,
+.privilege-page .permission-card {
+  border: 1px solid var(--daycare-line);
+  border-radius: var(--daycare-radius);
+  box-shadow: var(--daycare-shadow);
+}
+
+.staff-page .form-label,
+.fee-page .form-label,
+.dashboard-page .form-label,
+.reports-page .form-label,
+.privilege-page .form-label {
+  color: #4f6076;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.4;
+  margin-bottom: 0.4rem;
+}
+
+.staff-page .form-control,
+.staff-page .form-select,
+.fee-page .form-control,
+.fee-page .form-select,
+.dashboard-page .form-control,
+.dashboard-page .form-select,
+.reports-page .form-control,
+.reports-page .form-select,
+.privilege-page .form-control,
+.privilege-page .form-select {
+  min-height: var(--daycare-control-height);
+  padding: 0.55rem 0.75rem;
+  color: var(--daycare-ink);
+  font-family: var(--font-ui), sans-serif;
+  font-size: var(--daycare-font-size);
+  background: #fff;
+  border: 1px solid #d5deea;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.staff-page .form-control:focus,
+.staff-page .form-select:focus,
+.fee-page .form-control:focus,
+.fee-page .form-select:focus,
+.dashboard-page .form-control:focus,
+.dashboard-page .form-select:focus,
+.reports-page .form-control:focus,
+.reports-page .form-select:focus,
+.privilege-page .form-control:focus,
+.privilege-page .form-select:focus {
+  border-color: #80b6ee;
+  box-shadow: 0 0 0 3px rgba(40, 123, 206, 0.12);
+  outline: 0;
+}
+
+.staff-page .ng-select,
+.fee-page .ng-select,
+.dashboard-page .ng-select,
+.reports-page .ng-select,
+.privilege-page .ng-select {
+  width: 100%;
+  font-family: var(--font-ui), sans-serif;
+  font-size: var(--daycare-font-size);
+}
+
+.staff-page .ng-select .ng-select-container,
+.fee-page .ng-select .ng-select-container,
+.dashboard-page .ng-select .ng-select-container,
+.reports-page .ng-select .ng-select-container,
+.privilege-page .ng-select .ng-select-container {
+  min-height: var(--daycare-control-height);
+  color: var(--daycare-ink);
+  background: #fff;
+  border: 1px solid #d5deea;
+  border-radius: 9px;
+  box-shadow: none;
+  font-size: var(--daycare-font-size);
+}
+
+.staff-page .table,
+.fee-page .table,
+.dashboard-page .table,
+.reports-page .table,
+.privilege-page .table {
+  margin-bottom: 0;
+  color: var(--daycare-ink);
+  font-family: var(--font-ui), sans-serif;
+  font-size: 0.82rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.staff-page .table thead th,
+.fee-page .table thead th,
+.dashboard-page .table thead th,
+.reports-page .table thead th,
+.privilege-page .table thead th {
+  padding: 0.85rem 0.8rem;
+  color: #5d6c82;
+  background: #f5f8fc;
+  border-bottom: 1px solid var(--daycare-line);
+  font-size: 0.71rem;
+  font-weight: 750;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.staff-page .table tbody td,
+.fee-page .table tbody td,
+.dashboard-page .table tbody td,
+.reports-page .table tbody td,
+.privilege-page .table tbody td {
+  padding: 0.8rem;
+  color: #26384d;
+  border-bottom: 1px solid #e9eef5;
+  vertical-align: middle;
+}
+
+.staff-page .btn,
+.fee-page .btn,
+.dashboard-page .btn,
+.reports-page .btn,
+.privilege-page .btn {
+  min-height: 36px;
+  border-radius: 9px;
+  font-family: var(--font-ui), sans-serif;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.staff-page .required,
+.fee-page .required,
+.dashboard-page .required,
+.reports-page .required,
+.privilege-page .required {
+  color: var(--daycare-danger);
+  font-weight: 750;
+}
+
+.staff-page .field-error,
+.staff-page .error-text,
+.fee-page .field-error,
+.fee-page .error-text,
+.privilege-page .field-error,
+.privilege-page .error-text {
+  display: block;
+  margin-top: 0.35rem;
+  color: #b42318;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 767.98px) {
+  .staff-page,
+  .fee-page,
+  .dashboard-page,
+  .reports-page,
+  .privilege-page {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
 }

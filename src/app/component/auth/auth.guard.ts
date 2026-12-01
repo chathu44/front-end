@@ -33,10 +33,8 @@ export class AuthGuard implements CanActivate {
       return false;
     }
 
-    // Optional: if route declares requiredAuthIds, check privilege IDs from /get-auth-ids/{id}
     const requiredAuthIds = route.data['requiredAuthIds'] as
-      | number[]
-      | undefined;
+      number[] | undefined;
     if (requiredAuthIds?.length) {
       const userAuthIds = this.userAuthService
         .getAuthIds()

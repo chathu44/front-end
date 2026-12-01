@@ -32,8 +32,16 @@ export class MealRecordService {
       : this.http.put(`${this.baseUrl}/${payload.id}`, payload);
   }
 
-  GetAllMealRecords(): Observable<any> {
-    return this.http.get(this.baseUrl);
+  GetAllMealRecords(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.baseUrl);
+    }
+    return this.http.get(this.baseUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
   GetMealRecordById(id: string | number): Observable<any> {
     return this.http.get(`${this.baseUrl}/${id}`);

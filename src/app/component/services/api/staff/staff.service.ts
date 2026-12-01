@@ -16,10 +16,17 @@ export class StaffService {
 
   constructor(private http: HttpClient) {}
 
-  getAllStaff(): Observable<any> {
-    return this.http.get(this.staffUrl);
+  getAllStaff(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.staffUrl);
+    }
+    return this.http.get(this.staffUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
-
   getStaffById(id: string | number): Observable<any> {
     return this.http.get(`${this.staffUrl}/${id}`);
   }

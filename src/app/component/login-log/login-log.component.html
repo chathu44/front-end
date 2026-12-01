@@ -1,0 +1,239 @@
+<main class="login-log-page container-fluid py-4">
+  <header class="page-heading mb-4">
+    <div>
+      <div class="page-eyebrow">
+        <i class="bi bi-shield-check me-2"></i>SECURITY & AUDIT
+      </div>
+      <h1 class="page-title mb-1">Login Activity</h1>
+      <p class="page-subtitle mb-0">
+        Review successful staff sign-ins, guest login attempts and session
+        history.
+      </p>
+    </div>
+    <button
+      class="btn btn-outline-secondary refresh-btn"
+      type="button"
+      (click)="loadLogs()"
+      [disabled]="loading"
+    >
+      <i class="bi bi-arrow-clockwise me-2"></i>Refresh activity
+    </button>
+  </header>
+
+  <section class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <article class="login-stat">
+        <span class="stat-icon stat-blue"
+          ><i class="bi bi-list-check"></i
+        ></span>
+        <div>
+          <small>Total login records</small><strong>{{ logs.length }}</strong>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <article class="login-stat">
+        <span class="stat-icon stat-green"
+          ><i class="bi bi-person-check-fill"></i
+        ></span>
+        <div>
+          <small>Staff logins</small><strong>{{ staffLogins }}</strong>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <article class="login-stat">
+        <span class="stat-icon stat-amber"
+          ><i class="bi bi-person-exclamation"></i
+        ></span>
+        <div>
+          <small>Guest attempts</small><strong>{{ failedAttempts }}</strong>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <article class="login-stat">
+        <span class="stat-icon stat-purple"
+          ><i class="bi bi-clock-history"></i
+        ></span>
+        <div>
+          <small>Open staff sessions</small><strong>{{ openSessions }}</strong>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="login-table-card">
+    <div class="table-card-heading">
+      <div>
+        <h2><i class="bi bi-clock-history me-2"></i>Login Log Records</h2>
+        <p>Use filters to review account activity and session status.</p>
+      </div>
+      <span class="record-total"
+        >{{ filteredLogs.length }} matching record(s)</span
+      >
+    </div>
+
+    <div class="filter-toolbar">
+      <div class="search-wrap">
+        <i class="bi bi-search"></i
+        ><input
+          class="form-control"
+          type="search"
+          name="loginSearch"
+          [(ngModel)]="searchText"
+          (ngModelChange)="onFilterChanged()"
+          placeholder="Search log ID, user ID or IP address"
+        />
+      </div>
+      <select
+        class="form-select filter-select"
+        name="typeFilter"
+        [(ngModel)]="userTypeFilter"
+        (ngModelChange)="onFilterChanged()"
+      >
+        <option value="ALL">All account types</option>
+        <option value="STAFF">Staff</option>
+        <option value="GUEST">Guest</option>
+      </select>
+      <select
+        class="form-select filter-select"
+        name="sessionFilter"
+        [(ngModel)]="sessionFilter"
+        (ngModelChange)="onFilterChanged()"
+      >
+        <option value="ALL">All activity</option>
+        <option value="ACTIVE">Open sessions</option>
+        <option value="COMPLETED">Signed out</option>
+        <option value="FAILED">Guest attempts</option>
+      </select>
+      <button
+        class="btn btn-light reset-btn"
+        type="button"
+        (click)="resetFilters()"
+      >
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+      </button>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <span class="spinner-border spinner-border-sm me-2"></span>Loading login
+      records...
+    </div>
+    <div class="table-responsive" *ngIf="!loading">
+      <table class="table login-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Log ID</th>
+            <th>Account</th>
+            <th>Type</th>
+            <th>IP Address</th>
+            <th>Login Time</th>
+            <th>Logout Time</th>
+            <th>Session</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let log of visibleLogs">
+            <td>
+              <span class="log-id-chip">#{{ log.logId }}</span>
+            </td>
+            <td>
+              <div class="account-cell">
+                <span class="account-avatar"
+                  ><i
+                    class="bi"
+                    [ngClass]="
+                      log.userId == null
+                        ? 'bi-person-question'
+                        : 'bi-person-fill'
+                    "
+                  ></i
+                ></span>
+                <div>
+                  <strong>{{ accountLabel(log) }}</strong
+                  ><small>{{
+                    log.userId == null
+                      ? "No linked user account"
+                      : "Registered account"
+                  }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span
+                class="type-chip"
+                [class.type-guest]="log.userType === 'Guest'"
+                >{{ log.userType }}</span
+              >
+            </td>
+            <td class="ip-cell">{{ log.ipAddress || "Not available" }}</td>
+            <td>{{ log.loginTime | date: "dd MMM yyyy, hh:mm a" }}</td>
+            <td>
+              {{
+                log.logoutTime
+                  ? (log.logoutTime | date: "dd MMM yyyy, hh:mm a")
+                  : "—"
+              }}
+            </td>
+            <td>
+              <span
+                class="session-chip"
+                [ngClass]="'session-' + sessionState(log).toLowerCase()"
+                >{{ sessionLabel(log) }}</span
+              >
+            </td>
+          </tr>
+          <tr *ngIf="visibleLogs.length === 0">
+            <td colspan="7" class="empty-state">
+              <i class="bi bi-clock-history"></i
+              ><strong>No login records found</strong
+              ><span>There are no records matching the selected filters.</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar" *ngIf="filteredLogs.length > 0">
+      <label
+        >Rows per page
+        <select
+          class="form-select form-select-sm"
+          [value]="pageSize"
+          (change)="changePageSize($any($event.target).value)"
+        >
+          <option *ngFor="let option of pageSizeOptions" [value]="option">
+            {{ option }}
+          </option>
+        </select></label
+      >
+      <span>Page {{ page + 1 }} of {{ totalPages }}</span>
+      <div class="pagination-actions">
+        <button
+          type="button"
+          class="btn btn-light btn-sm"
+          (click)="goToPage(page - 1)"
+          [disabled]="page === 0"
+        >
+          Previous</button
+        ><button
+          type="button"
+          class="btn btn-light btn-sm"
+          (click)="goToPage(page + 1)"
+          [disabled]="page >= totalPages - 1"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+    <div class="activity-note">
+      <i class="bi bi-info-circle-fill"></i
+      ><span
+        >Login Log data is read from the existing /login-logs endpoint. Filters
+        and pagination are applied in the browser to the records returned by the
+        current API.</span
+      >
+    </div>
+  </section>
+</main>

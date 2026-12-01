@@ -7,10 +7,11 @@ import { ToastService } from '../services/toast.service';
 @Component({
   selector: 'app-qualification',
   templateUrl: './qualification.component.html',
-  styleUrls: ['./qualification.component.scss']
+  styleUrls: ['./qualification.component.scss'],
 })
 export class QualificationComponent implements OnInit {
-  @ViewChild('qualificationFormModal') qualificationFormModal!: TemplateRef<any>;
+  @ViewChild('qualificationFormModal')
+  qualificationFormModal!: TemplateRef<any>;
 
   qualifications: any[] = [];
   qualificationObj: QualificationRepresentation = {};
@@ -21,8 +22,8 @@ export class QualificationComponent implements OnInit {
   constructor(
     private qualificationService: QualificationService,
     private modalService: NgbModal,
-    private toast: ToastService
-  ) { }
+    private toast: ToastService,
+  ) {}
 
   ngOnInit(): void {
     this.loadQualifications();
@@ -33,16 +34,21 @@ export class QualificationComponent implements OnInit {
     if (!q) {
       return this.qualifications;
     }
-    return this.qualifications.filter(item =>
-      String(item.qualificationName || '').toLowerCase().includes(q) ||
-      String(item.id || '').toLowerCase().includes(q)
+    return this.qualifications.filter(
+      (item) =>
+        String(item.qualificationName || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(item.id || '')
+          .toLowerCase()
+          .includes(q),
     );
   }
 
   loadQualifications(): void {
     this.qualificationService.GetAllQualification().subscribe({
-      next: (res) => this.qualifications = res?.data?.dataList || [],
-      error: () => this.toast.error('Failed to load qualifications')
+      next: (res) => (this.qualifications = res?.data?.dataList || []),
+      error: () => this.toast.error('Failed to load qualifications'),
     });
   }
 
@@ -51,7 +57,7 @@ export class QualificationComponent implements OnInit {
     this.qualificationObj = { qualificationName: '' };
     this.modalRef = this.modalService.open(this.qualificationFormModal, {
       centered: true,
-      backdrop: 'static'
+      backdrop: 'static',
     });
   }
 
@@ -59,11 +65,11 @@ export class QualificationComponent implements OnInit {
     this.isEdit = true;
     this.qualificationObj = {
       id: row.id,
-      qualificationName: row.qualificationName
+      qualificationName: row.qualificationName,
     };
     this.modalRef = this.modalService.open(this.qualificationFormModal, {
       centered: true,
-      backdrop: 'static'
+      backdrop: 'static',
     });
   }
 
@@ -77,16 +83,19 @@ export class QualificationComponent implements OnInit {
     const type = this.isEdit ? 'Update' : 'Add';
     const payload = {
       id: this.qualificationObj.id,
-      qualificationName: name
+      qualificationName: name,
     };
 
     this.qualificationService.createQualification(payload, type).subscribe({
       next: () => {
-        this.toast.success(this.isEdit ? 'Qualification updated' : 'Qualification added');
+        this.toast.success(
+          this.isEdit ? 'Qualification updated' : 'Qualification added',
+        );
         this.modalRef?.close();
         this.loadQualifications();
       },
-      error: (err) => this.toast.error(err.error?.message || 'Failed to save qualification')
+      error: (err) =>
+        this.toast.error(err.error?.message || 'Failed to save qualification'),
     });
   }
 
@@ -96,7 +105,10 @@ export class QualificationComponent implements OnInit {
         this.toast.success('Qualification deleted');
         this.loadQualifications();
       },
-      error: (err) => this.toast.error(err.error?.message || 'Failed to delete qualification')
+      error: (err) =>
+        this.toast.error(
+          err.error?.message || 'Failed to delete qualification',
+        ),
     });
   }
 }

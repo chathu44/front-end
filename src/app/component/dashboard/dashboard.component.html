@@ -44,6 +44,63 @@
     ></button>
   </div>
 
+  <section class="dashboard-panel birthday-panel mb-4">
+    <div class="panel-header">
+      <div class="panel-title-icon birthday-panel-icon">
+        <i class="bi bi-balloon-heart-fill"></i>
+      </div>
+
+      <div>
+        <h2>Upcoming Birthdays</h2>
+        <p>Children celebrating their birthdays within the next month.</p>
+      </div>
+
+      <span class="panel-count"> {{ upcomingBirthdays.length }} upcoming </span>
+    </div>
+
+    <div *ngIf="loading" class="dashboard-loading">
+      <span class="spinner-border spinner-border-sm me-2"></span>
+      Checking upcoming birthdays...
+    </div>
+
+    <div
+      *ngIf="!loading && upcomingBirthdays.length === 0"
+      class="dashboard-empty"
+    >
+      <i class="bi bi-cake2"></i>
+      <strong>No upcoming birthdays</strong>
+      <span
+        >There are no registered child birthdays within the next month.</span
+      >
+    </div>
+
+    <div class="birthday-grid" *ngIf="!loading && upcomingBirthdays.length > 0">
+      <article class="birthday-card" *ngFor="let birthday of upcomingBirthdays">
+        <div class="birthday-date-badge">
+          <span>{{ birthday.nextBirthday | date: "MMM" }}</span>
+          <strong>{{ birthday.nextBirthday | date: "d" }}</strong>
+        </div>
+
+        <div class="birthday-copy">
+          <strong>{{ childName(birthday) }}</strong>
+          <small>
+            {{
+              birthday.childCode ?? birthday.child_code ?? "Registered child"
+            }}
+          </small>
+          <span>Turning {{ birthday.turningAge }}</span>
+        </div>
+
+        <span
+          class="birthday-countdown"
+          [class.birthday-countdown-today]="birthday.daysUntil === 0"
+        >
+          {{ birthday.countdownLabel }}
+        </span>
+      </article>
+    </div>
+  </section>
+
   <section class="row g-3 mb-4">
     <div class="col-12 col-sm-6 col-xl-3">
       <article class="metric-card">
@@ -376,9 +433,6 @@
                         }
                       : '$sort_dashboard_1'
                       : '$sort_dashboard_1_direction'
-                    | tablePaginate
-                      : dashboardTablePagination1.page
-                      : dashboardTablePagination1.pageSize
                 "
               >
                 <td>
@@ -414,11 +468,6 @@
               </tr>
             </tbody>
           </table>
-          <app-table-pagination
-            #dashboardTablePagination1
-            [totalItems]="dashboardTableToolbar1.filteredCount"
-            [resetKey]="tableFilters"
-          ></app-table-pagination>
         </div>
       </div>
     </div>
@@ -555,9 +604,6 @@
                         }
                       : '$sort_dashboard_2'
                       : '$sort_dashboard_2_direction'
-                    | tablePaginate
-                      : dashboardTablePagination2.page
-                      : dashboardTablePagination2.pageSize
                 "
               >
                 <td>
@@ -599,11 +645,6 @@
               </tr>
             </tbody>
           </table>
-          <app-table-pagination
-            #dashboardTablePagination2
-            [totalItems]="dashboardTableToolbar2.filteredCount"
-            [resetKey]="tableFilters"
-          ></app-table-pagination>
         </div>
       </div>
     </div>
@@ -749,9 +790,6 @@
                     }
                   : '$sort_dashboard_3'
                   : '$sort_dashboard_3_direction'
-                | tablePaginate
-                  : dashboardTablePagination3.page
-                  : dashboardTablePagination3.pageSize
             "
           >
             <td>
@@ -785,11 +823,6 @@
           </tr>
         </tbody>
       </table>
-      <app-table-pagination
-        #dashboardTablePagination3
-        [totalItems]="dashboardTableToolbar3.filteredCount"
-        [resetKey]="tableFilters"
-      ></app-table-pagination>
     </div>
   </section>
 
@@ -955,7 +988,7 @@
         </div>
 
         <div
-          *ngIf="!loading && notifications.length === 0"
+          *ngIf="!loading && displayedNotifications.length === 0"
           class="dashboard-empty"
         >
           <i class="bi bi-bell-slash"></i>
@@ -965,11 +998,11 @@
 
         <div
           class="notification-list"
-          *ngIf="!loading && notifications.length > 0"
+          *ngIf="!loading && displayedNotifications.length > 0"
         >
           <article
             class="notification-item"
-            *ngFor="let notification of notifications"
+            *ngFor="let notification of displayedNotifications"
             [class.notification-unread]="!isRead(notification)"
           >
             <div class="notification-icon">
@@ -1028,8 +1061,80 @@
           </article>
         </div>
 
-        <div class="notification-footer" *ngIf="notifications.length > 0">
-          {{ notifications.length }} notification record(s)
+        <div
+          class="notification-footer"
+          *ngIf="displayedNotifications.length > 0"
+        >
+          {{ notificationTotalElements }} notification record(s)
+        </div>
+
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+          *ngIf="notificationTotalElements > 0"
+        >
+          <div class="d-flex align-items-center gap-2">
+            <label class="mb-0" for="notificationPageSize">Rows</label>
+            <select
+              id="notificationPageSize"
+              class="form-select form-select-sm w-auto"
+              (change)="changeNotificationPageSize($event)"
+            >
+              <option
+                *ngFor="let option of notificationPageSizeOptions"
+                [value]="option"
+                [selected]="option === notificationPageSize"
+              >
+                {{ option }}
+              </option>
+            </select>
+            <span
+              >Page {{ notificationPage + 1 }} of
+              {{ notificationTotalPages }} ({{
+                notificationTotalElements
+              }}
+              notifications)</span
+            >
+          </div>
+          <nav>
+            <ul class="pagination mb-0">
+              <li class="page-item" [class.disabled]="notificationPage === 0">
+                <button
+                  class="page-link"
+                  type="button"
+                  (click)="goToNotificationPage(notificationPage - 1)"
+                >
+                  Previous
+                </button>
+              </li>
+              <li
+                class="page-item"
+                *ngFor="let pageNo of notificationPageNumbers"
+                [class.active]="pageNo === notificationPage"
+              >
+                <button
+                  class="page-link"
+                  type="button"
+                  (click)="goToNotificationPage(pageNo)"
+                >
+                  {{ pageNo + 1 }}
+                </button>
+              </li>
+              <li
+                class="page-item"
+                [class.disabled]="
+                  notificationPage >= notificationTotalPages - 1
+                "
+              >
+                <button
+                  class="page-link"
+                  type="button"
+                  (click)="goToNotificationPage(notificationPage + 1)"
+                >
+                  Next
+                </button>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
     </div>

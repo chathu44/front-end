@@ -1,0 +1,170 @@
+<main class="account-page container-fluid py-4">
+  <header class="page-heading mb-4">
+    <div>
+      <div class="page-eyebrow">
+        <i class="bi bi-person-gear me-2"></i>ADMINISTRATION
+      </div>
+      <h1 class="page-title mb-1">User Management</h1>
+      <p class="page-subtitle mb-0">
+        View registered BrightCare login accounts and their assigned access
+        groups.
+      </p>
+    </div>
+    <div class="heading-actions">
+      <a
+        *ngIf="canManageGroups"
+        class="btn btn-outline-secondary"
+        routerLink="/privilege"
+      >
+        <i class="bi bi-shield-lock me-2"></i>Manage Access Groups
+      </a>
+      <a *ngIf="canCreate" class="btn btn-primary" routerLink="/register">
+        <i class="bi bi-person-plus me-2"></i>Register User
+      </a>
+    </div>
+  </header>
+
+  <section class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <article class="account-stat-card">
+        <span class="stat-icon stat-blue"
+          ><i class="bi bi-people-fill"></i
+        ></span>
+        <div>
+          <small>Registered accounts</small><strong>{{ users.length }}</strong>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-md-4">
+      <article class="account-stat-card">
+        <span class="stat-icon stat-green"
+          ><i class="bi bi-person-check-fill"></i
+        ></span>
+        <div>
+          <small>Assigned to a group</small
+          ><strong>{{ assignedUserCount }}</strong>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-md-4">
+      <article class="account-stat-card">
+        <span class="stat-icon stat-amber"
+          ><i class="bi bi-person-exclamation"></i
+        ></span>
+        <div>
+          <small>Without a group</small
+          ><strong>{{ unassignedUserCount }}</strong>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="account-card">
+    <div class="card-heading">
+      <div>
+        <h2>
+          <i class="bi bi-person-lines-fill me-2"></i>Registered User Accounts
+        </h2>
+        <p>
+          Account information is read from the existing user and privilege-group
+          services.
+        </p>
+      </div>
+      <button
+        class="btn btn-light btn-sm refresh-btn"
+        type="button"
+        (click)="loadUsers()"
+        [disabled]="loading"
+      >
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+      </button>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="search-wrap">
+        <i class="bi bi-search"></i>
+        <input
+          type="search"
+          class="form-control"
+          placeholder="Search by user ID, name or access group"
+          [(ngModel)]="searchText"
+          name="userSearch"
+        />
+      </div>
+      <span class="record-count">{{ filteredUsers.length }} account(s)</span>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <span class="spinner-border spinner-border-sm me-2"></span>Loading user
+      accounts...
+    </div>
+
+    <div
+      class="alert alert-warning mx-3"
+      *ngIf="!loading && !groups.length && !errorMessage"
+    >
+      No privilege groups are available. Create an access group first, then
+      refresh this page to view registered accounts.
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && groups.length">
+      <table class="table account-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="id-col">User ID</th>
+            <th>User name</th>
+            <th>Access groups</th>
+            <th class="text-end">Account options</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers">
+            <td>
+              <span class="id-badge">#{{ user.id }}</span>
+            </td>
+            <td>
+              <div class="user-name-cell">
+                <span class="avatar-circle">{{
+                  user.fullName.charAt(0).toUpperCase()
+                }}</span
+                ><strong>{{ user.fullName }}</strong>
+              </div>
+            </td>
+            <td>
+              <ng-container *ngIf="user.groups.length; else noGroup">
+                <span class="group-chip" *ngFor="let group of user.groups">{{
+                  group
+                }}</span>
+              </ng-container>
+              <ng-template #noGroup
+                ><span class="muted-state"
+                  >No access group assigned</span
+                ></ng-template
+              >
+            </td>
+            <td class="text-end">
+              <a class="table-action-link" routerLink="/privilege"
+                ><i class="bi bi-sliders2 me-1"></i>Manage access</a
+              >
+            </td>
+          </tr>
+          <tr *ngIf="filteredUsers.length === 0">
+            <td colspan="4" class="empty-state">
+              <i class="bi bi-person-x"></i
+              ><strong>No user accounts found</strong
+              ><span>Try a different search term.</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="account-note">
+      <i class="bi bi-info-circle-fill"></i>
+      <span
+        >This page is an account overview. Account registration remains on the
+        existing registration page, and group assignments remain in Privilege
+        Management.</span
+      >
+    </div>
+  </section>
+</main>

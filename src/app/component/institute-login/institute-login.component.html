@@ -4,9 +4,12 @@
 
   <div class="auth-layout">
     <aside class="auth-brand">
-      <p class="eyebrow">Institute Portal</p>
-      <h1 class="brand-title">Humber</h1>
-      <p class="brand-copy">Sign in to manage students, courses, and privileges in one place.</p>
+      <p class="eyebrow">Daycare Staff Portal</p>
+      <h1 class="brand-title">BrightCare</h1>
+      <p class="brand-copy">
+        Sign in to manage children, attendance, meals, fees and parent
+        communication.
+      </p>
       <div class="brand-marks" aria-hidden="true">
         <span></span><span></span><span></span>
       </div>
@@ -18,22 +21,43 @@
 
       <form class="auth-form" (ngSubmit)="login()" novalidate>
         <div class="field">
-          <label for="login">User ID</label>
-          <input id="login" class="form-control" name="login"
-                 [(ngModel)]="loginObj.login" autocomplete="username"
-                 placeholder="e.g. admin">
+          <label for="login">Login ID</label>
+          <input
+            id="login"
+            class="form-control"
+            name="login"
+            [(ngModel)]="loginObj.login"
+            required
+            autocomplete="username"
+            placeholder="e.g. admin"
+          />
         </div>
 
         <div class="field">
           <label for="password">Password</label>
           <div class="password-wrap">
-            <input id="password" class="form-control" name="password"
-                   [type]="showPassword ? 'text' : 'password'"
-                   [(ngModel)]="loginObj.password" autocomplete="current-password"
-                   placeholder="Enter password">
-            <button type="button" class="eye-btn" (click)="showPassword = !showPassword"
-                    [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
-              <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+            <input
+              id="password"
+              class="form-control"
+              name="password"
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="loginObj.password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter password"
+            />
+            <button
+              type="button"
+              class="eye-btn"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="
+                showPassword ? 'Hide password' : 'Show password'
+              "
+            >
+              <i
+                class="bi"
+                [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"
+              ></i>
             </button>
           </div>
         </div>

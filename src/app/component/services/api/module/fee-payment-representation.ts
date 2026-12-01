@@ -4,7 +4,7 @@ export interface FeePaymentRepresentation {
   amount?: number | string;
   paymentMethod?: string;
   referenceNo?: string;
-  
+
   invoice?: any;
   receivedBy?: any;
   status?: any;

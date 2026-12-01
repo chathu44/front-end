@@ -16,12 +16,31 @@ export class ChildService {
 
   uploadChildPhoto(file: File): Observable<{ photoUrl: string }> {
     const formData = new FormData();
-
     formData.append('file', file);
 
     return this.http.post<{ photoUrl: string }>(
       `${this.baseUrl}/upload-photo`,
       formData,
+    );
+  }
+
+  uploadChildMedicalAttachment(
+    file: File,
+  ): Observable<{ medicalNotes: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<{ medicalNotes: string }>(
+      `${this.baseUrl}/upload-medical-attachment`,
+      formData,
+    );
+  }
+
+  downloadMedicalAttachment(filePath: string): Observable<Blob> {
+    const fileName = decodeURIComponent(filePath.split('/').pop() || '');
+    return this.http.get(
+      `${this.baseUrl}/medical-attachment/${encodeURIComponent(fileName)}`,
+      { responseType: 'blob' },
     );
   }
 
@@ -57,8 +76,17 @@ export class ChildService {
     return this.http.put(`${this.baseUrl}/${payload.id}`, payload);
   }
 
-  GetAllChildren(): Observable<any> {
-    return this.http.get(this.baseUrl);
+  GetAllChildren(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.baseUrl);
+    }
+
+    return this.http.get(this.baseUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   GetChildById(ID: any): Observable<any> {

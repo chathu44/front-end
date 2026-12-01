@@ -27,7 +27,6 @@ export class UserAuthService {
     return raw ? JSON.parse(raw) : null;
   }
 
-  /** Numeric user primary key from Spring Boot (JWT claim `id`). */
   getUserId(): number | null {
     return this.getUser()?.id ?? null;
   }

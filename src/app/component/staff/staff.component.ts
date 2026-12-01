@@ -3,7 +3,12 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
 import { StaffService } from '../services/api/staff/staff.service';
-import { isOpenOrFullRecord, resolveRecordStatusName } from '../services/lookup-utils';
+import {
+  isOpenOrFullRecord,
+  resolveRecordStatusName,
+  normalizeSriLankanPhone,
+  isValidPersonName,
+} from '../services/lookup-utils';
 import { StaffRepresentation } from '../services/api/module/staff-representation';
 import {
   AuthIds,
@@ -50,6 +55,12 @@ export class StaffComponent implements OnInit {
   ];
 
   readonly today = this.localDate(new Date());
+
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
 
   constructor(
     private staffService: StaffService,
@@ -120,9 +131,9 @@ export class StaffComponent implements OnInit {
       ),
     }).subscribe({
       next: (result: { classrooms: any[]; statuses: any[] }) => {
-        // Include every classroom in the table filter, including Closed ones.
-        // The classroom assignment dropdown below intentionally remains Open/Full.
-        this.classroomFilterOptions = result.classrooms.map((item: any) => ({ ...item }));
+        this.classroomFilterOptions = result.classrooms.map((item: any) => ({
+          ...item,
+        }));
 
         this.classrooms = result.classrooms
           .filter((item: any) => isOpenOrFullRecord(item, result.statuses))
@@ -182,17 +193,25 @@ export class StaffComponent implements OnInit {
     this.loading = true;
     this.message = '';
 
-    this.staffService.getAllStaff().subscribe({
+    this.staffService.getAllStaff(this.page, this.pageSize).subscribe({
       next: (response: any) => {
-        this.staffList = this.unwrapList(response);
+        const list = this.unwrapList(response);
+        const totalPages = response?.data?.totalPages || 0;
+        if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+          this.page = Math.max(totalPages - 1, 0);
+          this.refreshStaff();
+          return;
+        }
+        this.staffList = list;
+        this.page = response?.data?.page ?? this.page;
+        this.totalPages = totalPages;
+        this.totalElements = response?.data?.totalElements || 0;
         this.loading = false;
       },
       error: (error: any) => {
         console.error('Failed to load staff:', error);
-
         this.staffList = [];
         this.loading = false;
-
         this.showMessage(
           'Could not load staff. Check the staff API endpoint.',
           true,
@@ -282,13 +301,27 @@ export class StaffComponent implements OnInit {
     const classroomId = this.relationId(this.staffObj.classroom);
     const statusId = this.relationId(this.staffObj.status);
 
-    if (!fullName || !role) {
-      this.showMessage('Full name and role are required.', true);
+    if (!isValidPersonName(fullName, 150)) {
+      this.showMessage(
+        'Enter a valid full name (2-150 characters, letters, spaces, apostrophes or hyphens).',
+        true,
+      );
       return;
     }
 
-    if (fullName.length > 150) {
-      this.showMessage('Full name cannot exceed 150 characters.', true);
+    if (!this.roles.includes(role)) {
+      this.showMessage('Select a valid staff role.', true);
+      return;
+    }
+
+    const normalizedPhone = normalizeSriLankanPhone(phone);
+    if (!normalizedPhone) {
+      this.showMessage('Enter a valid Sri Lankan staff contact number.', true);
+      return;
+    }
+
+    if (!hireDate) {
+      this.showMessage('Hire date is required.', true);
       return;
     }
 
@@ -302,8 +335,11 @@ export class StaffComponent implements OnInit {
       return;
     }
 
-    if (nic.length > 20) {
-      this.showMessage('NIC cannot exceed 20 characters.', true);
+    if (nic && !/^(?:[0-9]{9}[vVxX]|[0-9]{12})$/.test(nic)) {
+      this.showMessage(
+        'NIC must be 9 digits followed by V/X or 12 digits.',
+        true,
+      );
       return;
     }
 
@@ -348,7 +384,7 @@ export class StaffComponent implements OnInit {
       user: userId === null ? null : { id: userId },
       fullName,
       role,
-      phone,
+      phone: normalizedPhone,
       nic,
       hireDate: hireDate || '',
       classroom: classroomId || null,
@@ -397,9 +433,10 @@ export class StaffComponent implements OnInit {
   }
 
   isStaffActive(staff: any): boolean {
-    return resolveRecordStatusName(staff, this.statuses)
-      .trim()
-      .toLowerCase() === 'active';
+    return (
+      resolveRecordStatusName(staff, this.statuses).trim().toLowerCase() ===
+      'active'
+    );
   }
 
   onStaffStatusToggle(staff: any, event: Event): void {
@@ -601,5 +638,24 @@ export class StaffComponent implements OnInit {
 
   resetStaffForm(): void {
     this.newStaff();
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+    this.page = nextPage;
+    this.refreshStaff();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    this.pageSize = value;
+    this.page = 0;
+    this.refreshStaff();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

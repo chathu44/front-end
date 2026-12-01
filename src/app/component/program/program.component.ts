@@ -41,6 +41,12 @@ export class ProgramComponent implements OnInit {
   canUpdate = false;
   canDelete = false;
 
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
+
   constructor(
     private programService: ProgramService,
     private statusService: StatusService,
@@ -218,9 +224,19 @@ export class ProgramComponent implements OnInit {
   }
 
   GetAllPrograms(): void {
-    this.programService.GetAllPrograms().subscribe({
+    this.programService.GetAllPrograms(this.page, this.pageSize).subscribe({
       next: (allData: any): void => {
-        this.programs = allData?.data?.dataList || [];
+        const list = allData?.data?.dataList || [];
+        const totalPages = allData?.data?.totalPages || 0;
+        if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+          this.page = Math.max(totalPages - 1, 0);
+          this.GetAllPrograms();
+          return;
+        }
+        this.programs = list;
+        this.page = allData?.data?.page ?? this.page;
+        this.totalPages = totalPages;
+        this.totalElements = allData?.data?.totalElements || 0;
       },
       error: (error: any): void => {
         console.error('Get programs error:', error);
@@ -527,5 +543,24 @@ export class ProgramComponent implements OnInit {
 
       return this.normalizeStatusName(actualName) === expectedName;
     });
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+    this.page = nextPage;
+    this.GetAllPrograms();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    this.pageSize = value;
+    this.page = 0;
+    this.GetAllPrograms();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

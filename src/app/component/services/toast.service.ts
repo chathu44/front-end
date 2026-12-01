@@ -32,6 +32,6 @@ export class ToastService {
   }
 
   dismiss(id: number): void {
-    this.toasts = this.toasts.filter(t => t.id !== id);
+    this.toasts = this.toasts.filter((t) => t.id !== id);
   }
 }

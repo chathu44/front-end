@@ -8,6 +8,7 @@ import {
   RegisterRepresentation,
   UserDto,
 } from '../module/login-representation';
+import { UserRequest } from '../module/user-representation';
 
 @Injectable({
   providedIn: 'root',
@@ -41,6 +42,40 @@ export class UserService {
     });
   }
 
+  getManagedUsers(
+    page: number,
+    size: number,
+    search = '',
+    status = '',
+  ): Observable<any> {
+    let params: any = { page: page.toString(), size: size.toString() };
+    if (search.trim()) params.search = search.trim();
+    if (status) params.status = status;
+    return this.httpClient.get(`${this.baseUrl}/api/v1/users`, { params });
+  }
+
+  createManagedUser(value: UserRequest): Observable<any> {
+    return this.httpClient.post(`${this.baseUrl}/api/v1/users`, value);
+  }
+
+  updateManagedUser(id: number, value: UserRequest): Observable<any> {
+    return this.httpClient.put(`${this.baseUrl}/api/v1/users/${id}`, value);
+  }
+
+  setManagedUserEnabled(id: number, enabled: boolean): Observable<any> {
+    return this.httpClient.patch(
+      `${this.baseUrl}/api/v1/users/${id}/enabled`,
+      null,
+      {
+        params: { enabled: String(enabled) },
+      },
+    );
+  }
+
+  disableManagedUser(id: number): Observable<any> {
+    return this.httpClient.delete(`${this.baseUrl}/api/v1/users/${id}`);
+  }
+
   getAuthIds(userId: number): Observable<number[]> {
     const url = `${this.baseUrl}/get-auth-ids/${userId}`;
 
@@ -72,11 +107,6 @@ export class UserService {
       tap((ids: number[]) => this.userAuthService.setAuthIds(ids)),
     );
   }
-  // getAuthIds(userId: number): Observable<number[]> {
-  //   return this.httpClient.get<number[]>(`${this.baseUrl}/get-auth-ids/${userId}`).pipe(
-  //     tap((ids) => this.userAuthService.setAuthIds(ids))
-  //   );
-  // }
 
   private persistSession(user: UserDto): void {
     if (user?.token) {

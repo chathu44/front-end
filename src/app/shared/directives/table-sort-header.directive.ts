@@ -7,7 +7,6 @@ import {
   Output,
 } from '@angular/core';
 
-/** Adds accessible click-to-sort behaviour to a table heading. */
 @Directive({
   selector: 'th[appTableSort]',
 })
@@ -26,9 +25,7 @@ export class TableSortHeaderDirective {
     return this.isCurrentSort && this.currentDirection === 'desc';
   }
   @HostBinding('attr.aria-sort') get ariaSort():
-    | 'ascending'
-    | 'descending'
-    | 'none' {
+    'ascending' | 'descending' | 'none' {
     if (!this.isCurrentSort) return 'none';
     return this.currentDirection === 'desc' ? 'descending' : 'ascending';
   }

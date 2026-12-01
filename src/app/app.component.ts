@@ -39,6 +39,10 @@ export class AppComponent {
     return this.userAuthService.isLoggedIn();
   }
 
+  hasPermission(authId: number): boolean {
+    return this.userAuthService.getAuthIds().includes(Number(authId));
+  }
+
   logOut(): void {
     if (this.userAuthService.isLoggedIn()) {
       this.userService.logout().subscribe({

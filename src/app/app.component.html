@@ -1,7 +1,11 @@
 <div class="toast-host" *ngIf="toastService.toasts.length">
   <div class="app-toast" *ngFor="let t of toastService.toasts" [class]="t.kind">
     <div class="flex-grow-1">{{ t.message }}</div>
-    <button type="button" class="btn-close btn-sm" (click)="toastService.dismiss(t.id)"></button>
+    <button
+      type="button"
+      class="btn-close btn-sm"
+      (click)="toastService.dismiss(t.id)"
+    ></button>
   </div>
 </div>
 
@@ -17,34 +21,76 @@
 
     <nav class="side-menu">
       <p class="menu-label">Core</p>
-      <a routerLink="/dashboard" routerLinkActive="active"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a routerLink="/dashboard" routerLinkActive="active"
+        ><i class="bi bi-grid-1x2"></i> Dashboard</a
+      >
 
       <p class="menu-label">Management</p>
-      <a routerLink="/parent" routerLinkActive="active"><i class="bi bi-people"></i> Parents</a>
-      <a routerLink="/child" routerLinkActive="active"><i class="bi bi-people"></i> Child</a>
-      <a routerLink="/classroom" routerLinkActive="active"><i class="bi bi-easel"></i> Classrooms</a>
-      <a routerLink="/program" routerLinkActive="active"><i class="bi bi-journal-bookmark"></i> Programs</a>
-      <a routerLink="/enrollment" routerLinkActive="active"><i class="bi bi-journal-bookmark"></i> Enrollments</a>
-      <a routerLink="/attendance" routerLinkActive="active"><i class="bi bi-calendar2-check"></i> Attendance</a>
-      <a routerLink="/meal-plan" routerLinkActive="active"><i class="bi bi-calendar2-check"></i> Meal Plans</a>
-      <a routerLink="/incident" routerLinkActive="active"><i class="bi bi-clipboard2-pulse"></i> Incidents</a>
-      <a routerLink="/fee-payment" routerLinkActive="active"><i class="bi bi-cash-stack"></i> Fee Payments</a>
-      <a routerLink="/staff" routerLinkActive="active"><i class="bi bi-people"></i> Staff</a>
+      <a routerLink="/parent" routerLinkActive="active"
+        ><i class="bi bi-people"></i> Parents</a
+      >
+      <a routerLink="/child" routerLinkActive="active"
+        ><i class="bi bi-people"></i> Child</a
+      >
+      <a routerLink="/classroom" routerLinkActive="active"
+        ><i class="bi bi-easel"></i> Classrooms</a
+      >
+      <a routerLink="/program" routerLinkActive="active"
+        ><i class="bi bi-journal-bookmark"></i> Programs</a
+      >
+      <a routerLink="/enrollment" routerLinkActive="active"
+        ><i class="bi bi-journal-bookmark"></i> Enrollments</a
+      >
+      <a routerLink="/attendance" routerLinkActive="active"
+        ><i class="bi bi-calendar2-check"></i> Attendance</a
+      >
+      <a routerLink="/meal-plan" routerLinkActive="active"
+        ><i class="bi bi-calendar2-check"></i> Meal Plans</a
+      >
+      <a routerLink="/incident" routerLinkActive="active"
+        ><i class="bi bi-clipboard2-pulse"></i> Incidents</a
+      >
+      <a routerLink="/fee-payment" routerLinkActive="active"
+        ><i class="bi bi-cash-stack"></i> Fee Payments</a
+      >
+      <a routerLink="/staff" routerLinkActive="active"
+        ><i class="bi bi-people"></i> Staff</a
+      >
 
       <p class="menu-label">Administration</p>
-      <a routerLink="/reports" routerLinkActive="active"><i class="bi bi-bar-chart-line"></i> Reports</a>
-      <a routerLink="/privilege" routerLinkActive="active"><i class="bi bi-shield-lock"></i> Privileges</a>
+      <a *ngIf="hasPermission(1)" routerLink="/users" routerLinkActive="active"
+        ><i class="bi bi-person-gear"></i> User Accounts</a
+      >
+      <a *ngIf="hasPermission(10)" routerLink="/admin" routerLinkActive="active"
+        ><i class="bi bi-person-badge"></i> Administrators</a
+      >
+      <a
+        *ngIf="hasPermission(14)"
+        routerLink="/login-logs"
+        routerLinkActive="active"
+        ><i class="bi bi-clock-history"></i> Login Activity</a
+      >
+      <a routerLink="/reports" routerLinkActive="active"
+        ><i class="bi bi-bar-chart-line"></i> Reports</a
+      >
+      <a routerLink="/privilege" routerLinkActive="active"
+        ><i class="bi bi-shield-lock"></i> Privileges</a
+      >
     </nav>
   </aside>
 
   <div class="main-pane">
     <header class="top-bar">
       <div>
-        <div class="top-greeting">{{ displayName || 'Administrator' }}</div>
+        <div class="top-greeting">{{ displayName || "Administrator" }}</div>
         <div class="top-meta" *ngIf="userId">User ID · {{ userId }}</div>
       </div>
       <div class="top-actions">
-        <button type="button" class="btn btn-outline-ink btn-sm" (click)="logOut()">
+        <button
+          type="button"
+          class="btn btn-outline-ink btn-sm"
+          (click)="logOut()"
+        >
           <i class="bi bi-box-arrow-right"></i> Sign out
         </button>
       </div>

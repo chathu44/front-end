@@ -52,6 +52,12 @@ export class ParentComponent implements OnInit {
 
   readonly relationshipOptions = ['Mother', 'Father', 'Guardian', 'Other'];
 
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
+
   constructor(
     private parentService: ParentService,
     private statusService: StatusService,
@@ -240,9 +246,19 @@ export class ParentComponent implements OnInit {
   }
 
   GetAllParents(): void {
-    this.parentService.GetAllParents().subscribe({
+    this.parentService.GetAllParents(this.page, this.pageSize).subscribe({
       next: (allData: any): void => {
-        this.parents = allData?.data?.dataList || [];
+        const list = allData?.data?.dataList || [];
+        const totalPages = allData?.data?.totalPages || 0;
+        if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+          this.page = Math.max(totalPages - 1, 0);
+          this.GetAllParents();
+          return;
+        }
+        this.parents = list;
+        this.page = allData?.data?.page ?? this.page;
+        this.totalPages = totalPages;
+        this.totalElements = allData?.data?.totalElements || 0;
         this.invalidateFilteredParentsCache();
       },
       error: (error: any): void => {
@@ -261,6 +277,7 @@ export class ParentComponent implements OnInit {
       );
       return;
     }
+
     swal({
       title: 'Are you sure?',
       text: 'Do you want to delete this parent?',
@@ -270,21 +287,39 @@ export class ParentComponent implements OnInit {
       if (confirmed) {
         this.parentService.DeleteParentById(ID).subscribe({
           next: (): void => {
-            swal('Deleted!', 'Parent has been deleted!', 'success');
+            swal(
+              'Deleted!',
+              'Parent has been deleted successfully.',
+              'success',
+            );
+
             this.GetAllParents();
           },
+
           error: (error: any): void => {
             console.error('Delete parent error:', error);
-            swal(
-              'Error!',
-              error?.error?.message ||
-                (error?.status === 403
-                  ? 'The API denied deletion. Confirm PARENT_DELETE exists and is assigned to your user or privilege group, then sign in again.'
-                  : error?.status === 409 || error?.status === 500
-                    ? 'This parent may be linked to children or other records. Deactivate the parent rather than deleting linked history.'
-                    : 'Unable to delete parent. Check the Network tab and Spring Boot console.'),
-              'error',
-            );
+            console.log('HTTP STATUS:', error?.status);
+            console.log('BACKEND RESPONSE:', error?.error);
+            if (error?.status === 409) {
+              swal(
+                'Cannot Delete Parent',
+                error?.error?.message ||
+                  'This parent has registered children. Please deactivate the parent instead.',
+                'warning',
+              );
+            } else if (error?.status === 403) {
+              swal(
+                'Permission Denied',
+                'You do not have permission to delete parents.',
+                'warning',
+              );
+            } else {
+              swal(
+                'Error',
+                'Unable to delete this parent right now. Please try again.',
+                'error',
+              );
+            }
           },
         });
       }
@@ -513,5 +548,24 @@ export class ParentComponent implements OnInit {
     return String(
       matchedStatus?.name ?? matchedStatus?.statusName ?? status ?? '',
     );
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+    this.page = nextPage;
+    this.GetAllParents();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    this.pageSize = value;
+    this.page = 0;
+    this.GetAllParents();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

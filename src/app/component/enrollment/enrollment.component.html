@@ -260,9 +260,10 @@
 
                   <p class="mb-0">
                     New enrollments start as
-                    <strong>Pending</strong>. After approval, update the status
-                    to Active, Completed or Withdrawn in the registered
-                    enrollments table.
+                    <strong>Pending</strong>. The enrollment becomes
+                    <strong>Active automatically</strong> when its linked fee
+                    invoice is fully paid. Use the status control for Completed
+                    or Withdrawn when needed.
                   </p>
                 </div>
               </div>
@@ -625,9 +626,6 @@
                           }
                         : '$sort_enrollment_1'
                         : '$sort_enrollment_1_direction'
-                      | tablePaginate
-                        : enrollmentTablePagination1.page
-                        : enrollmentTablePagination1.pageSize
                   "
                   class="enrollment-row"
                   [class.selected-row]="selectedEnrollmentId == enrollment.id"
@@ -684,7 +682,7 @@
                       (click)="$event.stopPropagation()"
                     >
                       <ng-select
-                        [items]="(enrollmentStatusOptions$ | async) ?? []"
+                        [items]="getEnrollmentStatusOptions(enrollment)"
                         bindLabel="name"
                         bindValue="id"
                         [ngModel]="statusOptionId(enrollment.status)"
@@ -791,11 +789,71 @@
                 </tr>
               </tbody>
             </table>
-            <app-table-pagination
-              #enrollmentTablePagination1
-              [totalItems]="enrollmentTableToolbar1.filteredCount"
-              [resetKey]="tableFilters"
-            ></app-table-pagination>
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+              *ngIf="totalElements > 0"
+            >
+              <div class="d-flex align-items-center gap-2">
+                <label class="mb-0" for="enrollmentPageSize">Rows</label>
+                <select
+                  id="enrollmentPageSize"
+                  class="form-select form-select-sm w-auto"
+                  (change)="changePageSize($event)"
+                >
+                  <option
+                    *ngFor="let option of pageSizeOptions"
+                    [value]="option"
+                    [selected]="option === pageSize"
+                  >
+                    {{ option }}
+                  </option>
+                </select>
+                <span
+                  >Page {{ page + 1 }} of {{ totalPages }} ({{
+                    totalElements
+                  }}
+                  enrollments)</span
+                >
+              </div>
+              <nav>
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="page === 0">
+                    <button
+                      class="page-link"
+                      type="button"
+                      (click)="goToPage(page - 1)"
+                    >
+                      Previous
+                    </button>
+                  </li>
+                  <li
+                    class="page-item"
+                    *ngFor="let pageNo of pageNumbers"
+                    [class.active]="pageNo === page"
+                  >
+                    <button
+                      class="page-link"
+                      type="button"
+                      (click)="goToPage(pageNo)"
+                    >
+                      {{ pageNo + 1 }}
+                    </button>
+                  </li>
+                  <li
+                    class="page-item"
+                    [class.disabled]="page >= totalPages - 1"
+                  >
+                    <button
+                      class="page-link"
+                      type="button"
+                      (click)="goToPage(page + 1)"
+                    >
+                      Next
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
           </div>
         </div>
       </div>
