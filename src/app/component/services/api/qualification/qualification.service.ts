@@ -4,13 +4,12 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class QualificationService {
-
   private readonly baseUrl = `${environment.apiUrl}/api/v1/qualification`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   GetAllQualification(): Observable<any> {
     return this.http.get(this.baseUrl);
@@ -20,7 +19,10 @@ export class QualificationService {
     return this.http.get(`${this.baseUrl}/${id}`);
   }
 
-  createQualification(qualification: any, type: 'Add' | 'Update'): Observable<any> {
+  createQualification(
+    qualification: any,
+    type: 'Add' | 'Update',
+  ): Observable<any> {
     if (type === 'Add') {
       return this.http.post(this.baseUrl, qualification);
     }

@@ -220,6 +220,99 @@
   background: #edf3ff;
 }
 
+.birthday-panel-icon {
+  color: #a54879;
+  background: #fceaf2;
+}
+
+.birthday-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+.birthday-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.birthday-date-badge {
+  display: flex;
+  width: 52px;
+  height: 56px;
+  flex: 0 0 52px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 10px;
+  background: #fff0f5;
+  color: #a54879;
+}
+
+.birthday-date-badge span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.birthday-date-badge strong {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.birthday-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.birthday-copy strong {
+  overflow: hidden;
+  color: #2b4158;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.birthday-copy small {
+  overflow: hidden;
+  color: #8492a4;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.birthday-copy span {
+  color: #65758a;
+  font-size: 10px;
+}
+
+.birthday-countdown {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: #f2f5fa;
+  color: #526176;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.birthday-countdown-today {
+  background: #fff0d9;
+  color: #9a5a00;
+}
+
 .attendance-panel-icon {
   color: #167347;
   background: #e8f7ee;
@@ -742,6 +835,21 @@
 }
 
 @media (max-width: 420px) {
+  .birthday-grid {
+    grid-template-columns: 1fr;
+    padding: 13px;
+  }
+
+  .birthday-card {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .birthday-countdown {
+    padding: 5px 6px;
+    font-size: 8px;
+  }
+
   .panel-title-icon {
     width: 36px;
     height: 36px;

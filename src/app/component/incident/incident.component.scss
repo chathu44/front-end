@@ -9,8 +9,6 @@
   margin: 0 auto;
 }
 
-/* PAGE HEADER */
-
 .incident-eyebrow {
   margin-bottom: 0.4rem;
   color: #138274;
@@ -56,8 +54,6 @@
   background: #e4f4f1;
   color: #126f65;
 }
-
-/* SUMMARY CARDS */
 
 .incident-summary-card {
   position: relative;
@@ -114,8 +110,6 @@
   font-size: 0.75rem;
 }
 
-/* CARDS */
-
 .incident-card {
   overflow: hidden;
   border: 1px solid #e3eaf0;
@@ -144,8 +138,6 @@
   font-weight: 800;
   letter-spacing: 0.08em;
 }
-
-/* FORM */
 
 .incident-page .form-label {
   margin-bottom: 0.45rem;
@@ -195,8 +187,6 @@
   cursor: not-allowed;
   opacity: 0.65;
 }
-
-/* CHILD HEALTH PROFILE */
 
 .health-profile-panel {
   padding: 1rem 1.1rem;
@@ -250,8 +240,6 @@
   overflow-wrap: anywhere;
 }
 
-/* PARENT NOTIFICATION CHECKBOX */
-
 .incident-checkbox-row {
   display: flex;
   align-items: flex-start;
@@ -286,8 +274,6 @@
   line-height: 1.5;
 }
 
-/* SEARCH */
-
 .incident-search-wrap {
   position: relative;
   width: min(100%, 21rem);
@@ -305,8 +291,6 @@
 .incident-search-wrap .form-control {
   padding-left: 2.4rem;
 }
-
-/* TABLE */
 
 .incident-table {
   min-width: 1150px;
@@ -348,8 +332,6 @@
   overflow-wrap: anywhere;
 }
 
-/* BADGES */
-
 .incident-type-badge,
 .notification-badge,
 .status-badge {
@@ -381,8 +363,6 @@
   background: #eef2f6;
   color: #526477;
 }
-
-/* LOADING / EMPTY STATE */
 
 .loading-state {
   display: flex;
@@ -427,8 +407,6 @@
   color: #778696;
   font-size: 0.75rem;
 }
-
-/* RESPONSIVE */
 
 @media (max-width: 768px) {
   .incident-title {

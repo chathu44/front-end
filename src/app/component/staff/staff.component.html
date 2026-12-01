@@ -51,7 +51,7 @@
         </div>
         <div>
           <span>Total Staff</span>
-          <strong>{{ staffList.length }}</strong>
+          <strong>{{ totalElements }}</strong>
         </div>
       </div>
     </div>
@@ -62,7 +62,7 @@
           <i class="bi bi-person-check"></i>
         </div>
         <div>
-          <span>Active Staff</span>
+          <span>Active on this page</span>
           <strong>{{ activeStaffCount }}</strong>
         </div>
       </div>
@@ -74,7 +74,7 @@
           <i class="bi bi-person-workspace"></i>
         </div>
         <div>
-          <span>Classroom Assigned</span>
+          <span>Assigned on this page</span>
           <strong>{{ assignedClassroomCount }}</strong>
         </div>
       </div>
@@ -175,7 +175,9 @@
               </div>
 
               <div class="col-md-6">
-                <label for="phone" class="form-label">Phone Number</label>
+                <label for="phone" class="form-label"
+                  >Phone Number <span class="required">*</span></label
+                >
 
                 <input
                   id="phone"
@@ -183,10 +185,17 @@
                   type="tel"
                   class="form-control"
                   maxlength="20"
+                  required
                   [(ngModel)]="staffObj.phone"
                   [disabled]="mode === 'view'"
-                  placeholder="Enter contact number"
+                  #staffPhone="ngModel"
+                  placeholder="0771234567 or +94771234567"
                 />
+                <small
+                  class="field-error"
+                  *ngIf="staffPhone.invalid && staffPhone.touched"
+                  >Staff phone number is required.</small
+                >
               </div>
             </div>
 
@@ -209,7 +218,9 @@
               </div>
 
               <div class="col-md-6">
-                <label for="hireDate" class="form-label">Hire Date</label>
+                <label for="hireDate" class="form-label"
+                  >Hire Date <span class="required">*</span></label
+                >
 
                 <input
                   id="hireDate"
@@ -217,10 +228,16 @@
                   type="date"
                   class="form-control"
                   [max]="today"
+                  required
                   [(ngModel)]="staffObj.hireDate"
                   [disabled]="mode === 'view'"
                   #hireDate="ngModel"
                 />
+                <small
+                  class="field-error"
+                  *ngIf="hireDate.invalid && hireDate.touched"
+                  >Hire date is required.</small
+                >
 
                 <small
                   class="field-error"
@@ -568,9 +585,6 @@
                         }
                       : '$sort_staff_1'
                       : '$sort_staff_1_direction'
-                    | tablePaginate
-                      : staffTablePagination1.page
-                      : staffTablePagination1.pageSize
                 "
                 class="staff-selectable-row"
                 (click)="selectStaff(staff, 'view')"
@@ -677,11 +691,68 @@
               </tr>
             </tbody>
           </table>
-          <app-table-pagination
-            #staffTablePagination1
-            [totalItems]="staffTableToolbar1.filteredCount"
-            [resetKey]="tableFilters"
-          ></app-table-pagination>
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+            *ngIf="totalElements > 0"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <label class="mb-0" for="staffPageSize">Rows</label>
+              <select
+                id="staffPageSize"
+                class="form-select form-select-sm w-auto"
+                (change)="changePageSize($event)"
+              >
+                <option
+                  *ngFor="let option of pageSizeOptions"
+                  [value]="option"
+                  [selected]="option === pageSize"
+                >
+                  {{ option }}
+                </option>
+              </select>
+              <span
+                >Page {{ page + 1 }} of {{ totalPages }} ({{
+                  totalElements
+                }}
+                staff members)</span
+              >
+            </div>
+            <nav>
+              <ul class="pagination mb-0">
+                <li class="page-item" [class.disabled]="page === 0">
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(page - 1)"
+                  >
+                    Previous
+                  </button>
+                </li>
+                <li
+                  class="page-item"
+                  *ngFor="let pageNo of pageNumbers"
+                  [class.active]="pageNo === page"
+                >
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(pageNo)"
+                  >
+                    {{ pageNo + 1 }}
+                  </button>
+                </li>
+                <li class="page-item" [class.disabled]="page >= totalPages - 1">
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(page + 1)"
+                  >
+                    Next
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
         </div>
 
         <div class="staff-table-footer">

@@ -458,10 +458,7 @@
                         '@attendanceState|attendance.status.name|attendance.status.statusName|attendance.status',
                     }
                   : '$sort_attendance_1'
-                  : '$sort_attendance_1_direction'
-                | tablePaginate
-                  : attendanceTablePagination1.page
-                  : attendanceTablePagination1.pageSize;
+                  : '$sort_attendance_1_direction';
               trackBy: trackByChildId
             "
           >
@@ -865,11 +862,6 @@
           </ng-container>
         </tbody>
       </table>
-      <app-table-pagination
-        #attendanceTablePagination1
-        [totalItems]="attendanceTableToolbar1.filteredCount"
-        [resetKey]="tableFilters"
-      ></app-table-pagination>
     </div>
 
     <div

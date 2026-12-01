@@ -55,6 +55,12 @@ export class ClassroomComponent implements OnInit {
     '3rd Floor',
   ];
 
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
+
   constructor(
     private classroomService: ClassroomService,
     private statusService: StatusService,
@@ -138,6 +144,7 @@ export class ClassroomComponent implements OnInit {
                 : 'Classroom has been updated!',
               'success',
             );
+            this.page = 0;
             this.GetAllClassrooms();
             this.ClearForm();
           },
@@ -207,9 +214,19 @@ export class ClassroomComponent implements OnInit {
   }
 
   GetAllClassrooms(): void {
-    this.classroomService.GetAllClassrooms().subscribe({
+    this.classroomService.GetAllClassrooms(this.page, this.pageSize).subscribe({
       next: (allData: any): void => {
-        this.classrooms = allData?.data?.dataList || [];
+        const list = allData?.data?.dataList || [];
+        const totalPages = allData?.data?.totalPages || 0;
+        if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+          this.page = Math.max(totalPages - 1, 0);
+          this.GetAllClassrooms();
+          return;
+        }
+        this.classrooms = list;
+        this.page = allData?.data?.page ?? this.page;
+        this.totalPages = totalPages;
+        this.totalElements = allData?.data?.totalElements || 0;
       },
       error: (error: any): void => {
         console.error('Get classrooms error:', error);
@@ -490,5 +507,24 @@ export class ClassroomComponent implements OnInit {
     return String(
       matchedStatus?.name ?? matchedStatus?.statusName ?? status ?? '',
     );
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+    this.page = nextPage;
+    this.GetAllClassrooms();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    this.pageSize = value;
+    this.page = 0;
+    this.GetAllClassrooms();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

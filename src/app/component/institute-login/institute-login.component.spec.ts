@@ -8,7 +8,7 @@ describe('InstituteLoginComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [InstituteLoginComponent]
+      declarations: [InstituteLoginComponent],
     });
     fixture = TestBed.createComponent(InstituteLoginComponent);
     component = fixture.componentInstance;

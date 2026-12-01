@@ -11,7 +11,6 @@ import { UserService } from '../services/api/user/user.service';
 import { ToastService } from '../services/toast.service';
 
 import { Observable, of } from 'rxjs';
-import { map, shareReplay } from 'rxjs/operators';
 import {
   filterStatusOptions,
   findStatusById,
@@ -33,6 +32,7 @@ export class PrivilegeComponent implements OnInit {
   groups: PrivilegeGroup[] = [];
   groups$: Observable<PrivilegeGroup[]> = of([]);
   selectedGroupId: number | null = null;
+  selectedGroupName = '';
   groupForm: PrivilegeGroup = { groupName: '', groupDescription: '' };
 
   availablePrivileges: CommonDataItem[] = [];
@@ -49,6 +49,12 @@ export class PrivilegeComponent implements OnInit {
 
   private modalRef?: NgbModalRef;
   private pendingDeleteId: number | null = null;
+
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
 
   constructor(
     private privilegeService: PrivilegeService,
@@ -72,13 +78,25 @@ export class PrivilegeComponent implements OnInit {
   }
 
   loadGroups(): void {
-    this.groups$ = this.privilegeService
-      .getPrivilegeGroups()
-      .pipe(shareReplay({ bufferSize: 1, refCount: false }));
-    this.groups$.subscribe({
-      next: (groups) => (this.groups = groups),
-      error: () => this.toast.error('Failed to load privilege groups'),
-    });
+    this.privilegeService
+      .getPrivilegeGroups(this.page, this.pageSize)
+      .subscribe({
+        next: (response: any) => {
+          const list = response?.data?.dataList || [];
+          const totalPages = response?.data?.totalPages || 0;
+          if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+            this.page = Math.max(totalPages - 1, 0);
+            this.loadGroups();
+            return;
+          }
+          this.groups = list;
+          this.groups$ = of(list);
+          this.page = response?.data?.page ?? this.page;
+          this.totalPages = totalPages;
+          this.totalElements = response?.data?.totalElements || 0;
+        },
+        error: () => this.toast.error('Failed to load privilege groups'),
+      });
   }
 
   loadSystemPrivileges(): void {
@@ -104,8 +122,8 @@ export class PrivilegeComponent implements OnInit {
       this.toast.error('Group name must contain 2–80 characters');
       return;
     }
-    if (groupDescription.length > 500) {
-      this.toast.error('Group description cannot exceed 500 characters');
+    if (groupDescription.length > 255) {
+      this.toast.error('Group description cannot exceed 255 characters');
       return;
     }
     const payload: PrivilegeGroup = {
@@ -152,6 +170,10 @@ export class PrivilegeComponent implements OnInit {
   }
 
   onGroupChange(): void {
+    this.selectedGroupName =
+      this.groups.find(
+        (group) => Number(group.id) === Number(this.selectedGroupId),
+      )?.groupName ?? '';
     if (!this.selectedGroupId) {
       this.availablePrivileges = [];
       this.assignedPrivileges = [];
@@ -237,7 +259,10 @@ export class PrivilegeComponent implements OnInit {
   }
 
   saveUsers(): void {
-    if (!this.selectedGroupId) {
+    if (
+      !this.selectedGroupId ||
+      this.selectedGroupName.toLowerCase() === 'administrators'
+    ) {
       return;
     }
     const current = new Set(this.assignedUsers.map((a) => a.id));
@@ -257,5 +282,24 @@ export class PrivilegeComponent implements OnInit {
         },
         error: () => this.toast.error('Failed to save users'),
       });
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+    this.page = nextPage;
+    this.loadGroups();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    this.pageSize = value;
+    this.page = 0;
+    this.loadGroups();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

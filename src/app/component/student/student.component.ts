@@ -94,19 +94,21 @@ export class StudentComponent {
   }
 
   GetAllStudents() {
-    this.studentService.GetAllStudents(this.page, this.pageSize).subscribe((allData) => {
-      const list = allData?.data?.dataList || [];
-      const totalPages = allData?.data?.totalPages || 0;
-      if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
-        this.page = Math.max(totalPages - 1, 0);
-        this.GetAllStudents();
-        return;
-      }
-      this.students = list;
-      this.page = allData?.data?.page ?? this.page;
-      this.totalPages = totalPages;
-      this.totalElements = allData?.data?.totalElements || 0;
-    });
+    this.studentService
+      .GetAllStudents(this.page, this.pageSize)
+      .subscribe((allData) => {
+        const list = allData?.data?.dataList || [];
+        const totalPages = allData?.data?.totalPages || 0;
+        if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+          this.page = Math.max(totalPages - 1, 0);
+          this.GetAllStudents();
+          return;
+        }
+        this.students = list;
+        this.page = allData?.data?.page ?? this.page;
+        this.totalPages = totalPages;
+        this.totalElements = allData?.data?.totalElements || 0;
+      });
   }
 
   goToPage(nextPage: number): void {

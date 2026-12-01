@@ -2,11 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-/**
- * Read-only data source for the Reports module.
- * Reports are calculated from the existing module APIs, so no report table
- * or additional backend endpoint is required.
- */
 @Injectable({ providedIn: 'root' })
 export class ReportService {
   private readonly baseUrl = 'http://localhost:8010/api/v1';
@@ -43,5 +38,21 @@ export class ReportService {
 
   getStatuses(): Observable<any> {
     return this.http.get(`${this.baseUrl}/status`);
+  }
+
+  getParents(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/parent`);
+  }
+
+  getEnrollments(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/enrollment`);
+  }
+
+  getPrograms(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/program`);
+  }
+
+  getMealPlans(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/meal-plan`);
   }
 }

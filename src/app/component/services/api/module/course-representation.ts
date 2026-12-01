@@ -1,5 +1,5 @@
 export interface CourseRepresentation {
-    id?:string,
-    courseCode?:string,
-    courseName?:string
+  id?: string;
+  courseCode?: string;
+  courseName?: string;
 }

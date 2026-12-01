@@ -1,10 +1,19 @@
 <div class="page-shell">
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+  <div
+    class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3"
+  >
     <div>
       <h1 class="page-title">Class Registration</h1>
-      <p class="page-subtitle mb-0">View enrolled students by course. Use + to register a new class.</p>
+      <p class="page-subtitle mb-0">
+        View enrolled students by course. Use + to register a new class.
+      </p>
     </div>
-    <button type="button" class="btn btn-accent add-btn" (click)="openAddModal()" title="Add class registration">
+    <button
+      type="button"
+      class="btn btn-accent add-btn"
+      (click)="openAddModal()"
+      title="Add class registration"
+    >
       <i class="bi bi-plus-lg"></i>
     </button>
   </div>
@@ -15,14 +24,21 @@
         <label class="form-label">Filter by course</label>
         <select class="form-select" (change)="onChangeCourseName($event)">
           <option selected disabled>Find class by course</option>
-          <option *ngFor="let course of allCourses" [value]="course.id">{{ course.courseName }}</option>
+          <option *ngFor="let course of allCourses" [value]="course.id">
+            {{ course.courseName }}
+          </option>
         </select>
       </div>
       <div class="col-md-5">
         <label class="form-label">Search student</label>
         <div class="input-group">
-          <input type="text" class="form-control" placeholder="Search by name or code"
-                 [(ngModel)]="searchText" name="searchText">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search by name or code"
+            [(ngModel)]="searchText"
+            name="searchText"
+          />
           <span class="input-group-text"><i class="bi bi-search"></i></span>
         </div>
       </div>
@@ -42,19 +58,31 @@
             <td>{{ row.studentCode }}</td>
             <td class="fw-semibold">{{ row.studentName }}</td>
             <td class="text-end">
-              <button type="button" class="btn btn-outline-ink btn-sm me-1" title="Edit"
-                      (click)="openEditModal(row)">
+              <button
+                type="button"
+                class="btn btn-outline-ink btn-sm me-1"
+                title="Edit"
+                (click)="openEditModal(row)"
+              >
                 <i class="bi bi-pencil-square"></i>
               </button>
-              <button type="button" class="btn btn-ghost-danger btn-sm" title="Delete"
-                      (click)="DeleteById(row.id)">
+              <button
+                type="button"
+                class="btn btn-ghost-danger btn-sm"
+                title="Delete"
+                (click)="DeleteById(row.id)"
+              >
                 <i class="bi bi-trash"></i>
               </button>
             </td>
           </tr>
           <tr *ngIf="!filteredClasses.length">
             <td colspan="3" class="text-center text-muted py-4">
-              {{ courseId ? 'No students found for this course.' : 'Select a course to view class registrations.' }}
+              {{
+                courseId
+                  ? "No students found for this course."
+                  : "Select a course to view class registrations."
+              }}
             </td>
           </tr>
         </tbody>
@@ -65,35 +93,62 @@
 
 <ng-template #classFormModal let-modal>
   <div class="modal-header">
-    <h4 class="modal-title">{{ isEditClass ? 'Update Class Registration' : 'Class Registration' }}</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    <h4 class="modal-title">
+      {{ isEditClass ? "Update Class Registration" : "Class Registration" }}
+    </h4>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="modal.dismiss()"
+    ></button>
   </div>
 
   <form (ngSubmit)="SaveClass()">
     <div class="modal-body">
       <div class="mb-3">
-        <label class="form-label" for="studentName">Student Name <span class="text-danger">*</span></label>
-        <select class="form-select" id="studentName" name="studentName"
-                (change)="onChangeStudent($event)" required>
+        <label class="form-label" for="studentName"
+          >Student Name <span class="text-danger">*</span></label
+        >
+        <select
+          class="form-select"
+          id="studentName"
+          name="studentName"
+          (change)="onChangeStudent($event)"
+          required
+        >
           <option disabled [selected]="!classObj.studentName">
-            {{ isEditClass ? studentValue : 'Select Student' }}
+            {{ isEditClass ? studentValue : "Select Student" }}
           </option>
-          <option *ngFor="let student of allStudents" [value]="student.studentName"
-                  [selected]="classObj.studentName === student.studentName">
+          <option
+            *ngFor="let student of allStudents"
+            [value]="student.studentName"
+            [selected]="classObj.studentName === student.studentName"
+          >
             {{ student.studentName }}
           </option>
         </select>
       </div>
 
       <div class="mb-1">
-        <label class="form-label" for="courseName">Course Name <span class="text-danger">*</span></label>
-        <select class="form-select" id="courseName" name="courseName"
-                (change)="onChangeCourse($event)" required>
+        <label class="form-label" for="courseName"
+          >Course Name <span class="text-danger">*</span></label
+        >
+        <select
+          class="form-select"
+          id="courseName"
+          name="courseName"
+          (change)="onChangeCourse($event)"
+          required
+        >
           <option disabled [selected]="!classObj.courseName">
-            {{ isEditClass ? courseValue : 'Select Course' }}
+            {{ isEditClass ? courseValue : "Select Course" }}
           </option>
-          <option *ngFor="let course of allCourses" [value]="course.courseName"
-                  [selected]="classObj.courseName === course.courseName">
+          <option
+            *ngFor="let course of allCourses"
+            [value]="course.courseName"
+            [selected]="classObj.courseName === course.courseName"
+          >
             {{ course.courseName }}
           </option>
         </select>
@@ -101,9 +156,15 @@
     </div>
 
     <div class="modal-footer">
-      <button type="button" class="btn btn-outline-ink" (click)="modal.dismiss()">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-ink"
+        (click)="modal.dismiss()"
+      >
+        Cancel
+      </button>
       <button type="submit" class="btn btn-accent">
-        {{ isEditClass ? 'Update' : 'Submit' }}
+        {{ isEditClass ? "Update" : "Submit" }}
       </button>
     </div>
   </form>

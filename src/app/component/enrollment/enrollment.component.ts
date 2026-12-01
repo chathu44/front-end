@@ -67,6 +67,12 @@ export class EnrollmentComponent {
 
   selectedEnrollmentId: any = null;
 
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
+
   constructor(
     private enrollmentService: EnrollmentService,
     private statusService: StatusService,
@@ -175,10 +181,7 @@ export class EnrollmentComponent {
         ? this.enrollmentObj.status.id
         : this.enrollmentObj.status;
 
-    if (
-      (statusId === null || statusId === undefined || statusId === '') &&
-      this.type === 'Add'
-    ) {
+    if (this.type === 'Add') {
       const pendingStatus = this.allStatus.find(
         (status: any) =>
           normalizeLookupName(status?.name ?? status?.statusName) === 'pending',
@@ -211,6 +214,7 @@ export class EnrollmentComponent {
           .createEnrollment(this.enrollmentObj, 'Add')
           .subscribe({
             next: (result: any): void => {
+              this.page = 0;
               this.GetAllEnrollments();
               this.ClearForm();
 
@@ -249,8 +253,6 @@ export class EnrollmentComponent {
   }
 
   GetEnrollmentById(ID: any): void {
-    // The table already contains the complete enrollment DTO. Prefer that
-    // record so Active rows do not depend on a second detail request.
     const tableRecord = this.enrollments.find(
       (item: any) => String(item?.id) === String(ID),
     );
@@ -307,9 +309,7 @@ export class EnrollmentComponent {
       this.allChildRecords.find(
         (child: any) => String(child.id) === String(selectedChildId),
       ) ||
-      (record.child && typeof record.child === 'object'
-        ? record.child
-        : null);
+      (record.child && typeof record.child === 'object' ? record.child : null);
 
     this.isEditEnrollment = true;
     this.allChildList = this.mergeSelectedEnrollmentChild(this.activeChildList);
@@ -326,17 +326,27 @@ export class EnrollmentComponent {
   }
 
   GetAllEnrollments(): void {
-    this.enrollmentService.GetAllEnrollments().subscribe({
-      next: (allData: any): void => {
-        this.enrollments = unwrapApiList(allData);
-      },
-
-      error: (error: any): void => {
-        console.error(error);
-
-        swal('Error!', 'Unable to load registered enrollments.', 'error');
-      },
-    });
+    this.enrollmentService
+      .GetAllEnrollments(this.page, this.pageSize)
+      .subscribe({
+        next: (allData: any): void => {
+          const list = unwrapApiList(allData);
+          const totalPages = allData?.data?.totalPages || 0;
+          if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+            this.page = Math.max(totalPages - 1, 0);
+            this.GetAllEnrollments();
+            return;
+          }
+          this.enrollments = list;
+          this.page = allData?.data?.page ?? this.page;
+          this.totalPages = totalPages;
+          this.totalElements = allData?.data?.totalElements || 0;
+        },
+        error: (error: any): void => {
+          console.error(error);
+          swal('Error!', 'Unable to load registered enrollments.', 'error');
+        },
+      });
   }
 
   DeleteById(ID: any): void {
@@ -394,16 +404,18 @@ export class EnrollmentComponent {
 
   GetAllChildList(): void {
     forkJoin({
-      children: this.enrollmentService.GetAllChildList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      children: this.enrollmentService
+        .GetAllChildList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).subscribe({
       next: ({ children, statuses }: { children: any[]; statuses: any[] }) => {
         this.allStatus = statuses;
         this.allChildRecords = children;
         this.childFilterOptions = children.filter((child: any) => {
-          const statusName = normalizeLookupName(resolveRecordStatusName(child, statuses));
+          const statusName = normalizeLookupName(
+            resolveRecordStatusName(child, statuses),
+          );
           return ['active', 'withdrawn', 'graduated'].includes(statusName);
         });
         this.activeChildList = children
@@ -441,7 +453,6 @@ export class EnrollmentComponent {
   }
 
   private mergeSelectedEnrollmentChild(activeItems: any[]): any[] {
-    // Every option must have the label used by ng-select's bindLabel.
     const items = (activeItems || []).map((child: any) => ({
       ...child,
       dropdownLabel: child.dropdownLabel || this.childDropdownLabel(child),
@@ -495,37 +506,52 @@ export class EnrollmentComponent {
 
   GetAllParentList(): void {
     forkJoin({
-      parents: this.enrollmentService.GetAllParentList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      parents: this.enrollmentService
+        .GetAllParentList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).subscribe({
-      next: ({ parents, statuses }: { parents: any[]; statuses: any[] }): void => {
+      next: ({
+        parents,
+        statuses,
+      }: {
+        parents: any[];
+        statuses: any[];
+      }): void => {
         this.allStatus = statuses;
         this.parentFilterOptions = parents.filter((item: any) => {
-          const statusName = normalizeLookupName(resolveRecordStatusName(item, statuses));
+          const statusName = normalizeLookupName(
+            resolveRecordStatusName(item, statuses),
+          );
           return statusName === 'active' || statusName === 'inactive';
         });
-        this.allParentList = parents.filter((item: any) => isActiveRecord(item, statuses));
+        this.allParentList = parents.filter((item: any) =>
+          isActiveRecord(item, statuses),
+        );
       },
-      error: (error: any): void => console.error('Unable to load active parents', error),
+      error: (error: any): void =>
+        console.error('Unable to load active parents', error),
     });
   }
 
   GetAllProgramList(): void {
     this.allProgramList$ = forkJoin({
-      programs: this.enrollmentService.GetAllProgramList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      programs: this.enrollmentService
+        .GetAllProgramList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).pipe(
       map(({ programs, statuses }: { programs: any[]; statuses: any[] }) => {
         this.allStatus = statuses;
         this.programFilterOptions = programs.filter((program: any) => {
-          const statusName = normalizeLookupName(resolveRecordStatusName(program, statuses));
+          const statusName = normalizeLookupName(
+            resolveRecordStatusName(program, statuses),
+          );
           return statusName === 'active' || statusName === 'inactive';
         });
-        return programs.filter((program: any) => isActiveRecord(program, statuses));
+        return programs.filter((program: any) =>
+          isActiveRecord(program, statuses),
+        );
       }),
       map((items: any[]) =>
         items.map((program: any) => ({
@@ -552,19 +578,21 @@ export class EnrollmentComponent {
 
   GetAllClassroomList(): void {
     this.allClassroomList$ = forkJoin({
-      classrooms: this.enrollmentService.GetAllClassroomList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      classrooms: this.enrollmentService
+        .GetAllClassroomList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).pipe(
-      map(({ classrooms, statuses }: { classrooms: any[]; statuses: any[] }) => {
-        this.allStatus = statuses;
-        // The table filter must search every classroom, including Closed ones.
-        // Keep this separate from the enrollment form list, which intentionally
-        // continues to offer only Open classrooms for new enrollments.
-        this.classroomFilterOptions = classrooms.map((room: any) => ({ ...room }));
-        return classrooms.filter((room: any) => isOpenRecord(room, statuses));
-      }),
+      map(
+        ({ classrooms, statuses }: { classrooms: any[]; statuses: any[] }) => {
+          this.allStatus = statuses;
+
+          this.classroomFilterOptions = classrooms.map((room: any) => ({
+            ...room,
+          }));
+          return classrooms.filter((room: any) => isOpenRecord(room, statuses));
+        },
+      ),
       map((items: any[]) =>
         items.map((room: any) => ({
           ...room,
@@ -610,11 +638,55 @@ export class EnrollmentComponent {
     return status == null || status === '' ? null : status;
   }
 
+  getEnrollmentStatusOptions(enrollment: any): any[] {
+    const options = filterStatusOptions(this.allStatus, [
+      'Pending',
+      'Active',
+      'Completed',
+      'Withdrawn',
+    ]);
+
+    const currentStatus = this.normalizeStatusName(
+      this.getEnrollmentStatusName(enrollment?.status),
+    );
+
+    // Pending enrollments become Active through completed invoice payment,
+    // not through a manual status selection.
+    if (currentStatus === 'pending') {
+      return options.filter(
+        (option: any) =>
+          this.normalizeStatusName(
+            option?.name ?? option?.statusName ?? option?.label,
+          ) !== 'active',
+      );
+    }
+
+    return options;
+  }
+
   onEnrollmentStatusChange(enrollment: any, statusId: any): void {
     const selectedStatus = findStatusById(this.allStatus, statusId);
     if (!selectedStatus) {
       delete enrollment._pendingStatus;
       enrollment.statusChanged = false;
+      return;
+    }
+
+    const currentStatusName = this.normalizeStatusName(
+      this.getEnrollmentStatusName(enrollment.status),
+    );
+    const requestedStatusName = this.normalizeStatusName(
+      selectedStatus.name ?? selectedStatus.statusName ?? selectedStatus.label,
+    );
+
+    if (currentStatusName === 'pending' && requestedStatusName === 'active') {
+      delete enrollment._pendingStatus;
+      enrollment.statusChanged = false;
+      swal(
+        'Payment Required',
+        'This enrollment becomes Active automatically after its linked fee invoice has been fully paid.',
+        'info',
+      );
       return;
     }
 
@@ -871,5 +943,24 @@ export class EnrollmentComponent {
 
       return this.normalizeStatusName(actual) === expected;
     });
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+    this.page = nextPage;
+    this.GetAllEnrollments();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    this.pageSize = value;
+    this.page = 0;
+    this.GetAllEnrollments();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

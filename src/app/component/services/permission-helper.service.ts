@@ -1,31 +1,28 @@
 import { Injectable } from '@angular/core';
 import { UserAuthService } from './api/user/user-auth.service';
 
-/** Must match auth_id values in system_authentications (see schema.sql). */
 export const AuthIds = {
-  // Generic buttons (optional shared IDs)
+  USER_VIEW: 1,
+  USER_CREATE: 2,
+  USER_UPDATE: 3,
+  USER_DELETE: 4,
+
   MENU_DASHBOARD: 5,
-  
+  MENU_PERMISSION: 6,
+
   BUTTON_SAVE: 7,
   BUTTON_DELETE: 8,
 
-  // Student module
-  STUDENT_VIEW: 1,
-  STUDENT_CREATE: 2,
-  STUDENT_UPDATE: 3,
-  STUDENT_DELETE: 4,
+  ADMIN_VIEW: 10,
+  ADMIN_CREATE: 11,
+  ADMIN_UPDATE: 12,
+  ADMIN_DELETE: 13,
+  LOGIN_LOG_VIEW: 14,
 
-  // Course module
-  COURSE_VIEW: 10,
-  COURSE_CREATE: 11,
-  COURSE_UPDATE: 12,
-  COURSE_DELETE: 13,
-
-  // Teacher module
-  TEACHER_VIEW: 120,
-  TEACHER_CREATE: 121,
-  TEACHER_UPDATE: 122,
-  TEACHER_DELETE: 123,
+  STAFF_VIEW: 20,
+  STAFF_CREATE: 21,
+  STAFF_UPDATE: 22,
+  STAFF_DELETE: 23,
 
   PARENT_VIEW: 30,
   PARENT_CREATE: 31,
@@ -72,18 +69,26 @@ export const AuthIds = {
   FEE_UPDATE: 112,
   FEE_DELETE: 113,
 
-  STAFF_VIEW: 20,
-  STAFF_CREATE: 21,
-  STAFF_UPDATE: 22,
-  STAFF_DELETE: 23,
-  
+  STUDENT_VIEW: 120,
+  STUDENT_CREATE: 121,
+  STUDENT_UPDATE: 122,
+  STUDENT_DELETE: 123,
+
+  COURSE_VIEW: 130,
+  COURSE_CREATE: 131,
+  COURSE_UPDATE: 132,
+  COURSE_DELETE: 133,
+
+  TEACHER_VIEW: 140,
+  TEACHER_CREATE: 141,
+  TEACHER_UPDATE: 142,
+  TEACHER_DELETE: 143,
 } as const;
 
 @Injectable({ providedIn: 'root' })
 export class PermissionHelperService {
   constructor(private userAuthService: UserAuthService) {}
 
-  /** True if the logged-in user has this privilege auth_id. */
   has(authId: number): boolean {
     return this.userAuthService
       .getAuthIds()

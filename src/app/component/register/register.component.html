@@ -4,48 +4,102 @@
 
   <div class="auth-layout">
     <aside class="auth-brand">
-      <p class="eyebrow">Institute Portal</p>
-      <h1 class="brand-title">Humber</h1>
-      <p class="brand-copy">Create your account to access academic tools and administration.</p>
+      <p class="eyebrow">Daycare Staff Portal</p>
+      <h1 class="brand-title">BrightCare</h1>
+      <p class="brand-copy">
+        Request a staff login account for the daycare management portal. Access
+        is enabled after administrator approval.
+      </p>
     </aside>
 
     <div class="auth-panel">
-      <h2>Create account</h2>
-      <p class="auth-sub">Fill in your details to register.</p>
+      <h2>Request account</h2>
+      <p class="auth-sub">Fill in your details to request an account.</p>
 
       <form class="auth-form" (ngSubmit)="register()" novalidate>
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label">First name</label>
-            <input class="form-control" [(ngModel)]="registerObj.firstName" name="firstName">
+            <input
+              class="form-control"
+              [(ngModel)]="registerObj.firstName"
+              name="firstName"
+              required
+              minlength="2"
+              maxlength="80"
+            />
           </div>
           <div class="col-md-6">
             <label class="form-label">Last name</label>
-            <input class="form-control" [(ngModel)]="registerObj.lastName" name="lastName">
+            <input
+              class="form-control"
+              [(ngModel)]="registerObj.lastName"
+              name="lastName"
+              required
+              minlength="2"
+              maxlength="80"
+            />
           </div>
         </div>
 
         <div class="field">
           <label class="form-label">Login</label>
-          <input class="form-control" [(ngModel)]="registerObj.login" name="login" autocomplete="username">
+          <input
+            class="form-control"
+            [(ngModel)]="registerObj.login"
+            name="login"
+            required
+            minlength="3"
+            maxlength="50"
+            autocomplete="username"
+          />
         </div>
 
         <div class="field">
           <label class="form-label">Password</label>
           <div class="password-wrap">
-            <input class="form-control" [type]="showPassword ? 'text' : 'password'"
-                   [(ngModel)]="registerObj.password" name="password" autocomplete="new-password">
-            <button type="button" class="eye-btn" (click)="showPassword = !showPassword">
-              <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+            <input
+              class="form-control"
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="registerObj.password"
+              name="password"
+              required
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password"
+            />
+            <button
+              type="button"
+              class="eye-btn"
+              (click)="showPassword = !showPassword"
+            >
+              <i
+                class="bi"
+                [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"
+              ></i>
             </button>
           </div>
+        </div>
+
+        <div class="field">
+          <label class="form-label">Confirm password</label>
+          <input
+            class="form-control"
+            type="password"
+            [(ngModel)]="passwordConfirm"
+            name="passwordConfirm"
+            required
+            minlength="8"
+            maxlength="72"
+            autocomplete="new-password"
+          />
         </div>
 
         <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
 
         <button type="submit" class="btn btn-accent w-100" [disabled]="loading">
-          <span *ngIf="!loading">Create account</span>
-          <span *ngIf="loading">Creating…</span>
+          <span *ngIf="!loading">Request account</span>
+          <span *ngIf="loading">Submitting…</span>
         </button>
       </form>
 

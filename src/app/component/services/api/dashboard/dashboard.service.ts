@@ -48,8 +48,17 @@ export class DashboardService {
     return this.http.get(`${this.baseUrl}/status`);
   }
 
-  getNotifications(): Observable<any> {
-    return this.http.get(`${this.baseUrl}/notification`);
+  getNotifications(page?: number, size?: number): Observable<any> {
+    const url = `${this.baseUrl}/notification`;
+    if (page === undefined || size === undefined) {
+      return this.http.get(url);
+    }
+    return this.http.get(url, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   createNotification(notification: DashboardRepresentation): Observable<any> {

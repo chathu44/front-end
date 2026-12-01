@@ -41,8 +41,16 @@ export class AttendanceService {
     return this.http.put(this.baseUrl + '/' + payload.id, payload);
   }
 
-  GetAllAttendances(): Observable<any> {
-    return this.http.get(this.baseUrl);
+  GetAllAttendances(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.baseUrl);
+    }
+    return this.http.get(this.baseUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   GetAttendanceById(id: any): Observable<any> {

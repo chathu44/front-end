@@ -90,7 +90,6 @@ export class AttendanceComponent implements OnInit {
   canCreate = false;
   canUpdate = false;
   canDelete = false;
-
   private currentUserClaims: any = null;
   currentStaffProfile: any = null;
 
@@ -451,8 +450,6 @@ export class AttendanceComponent implements OnInit {
     this.staffLoading = true;
     this.staffLoadError = '';
 
-    // Do not make staff identity lookup wait for the Status API. They are
-    // separate requests and either one must be able to finish independently.
     this.attendanceService
       .GetAllStaffList()
       .pipe(
@@ -1467,9 +1464,7 @@ export class AttendanceComponent implements OnInit {
         const linkedUser = staff?.user;
         const linkedUserId =
           this.relationId(linkedUser) ?? staff?.userId ?? staff?.user_id;
-        // A null relation also has typeof "object" in JavaScript.
-        // Use optional chaining so staff records without a linked user do not
-        // crash the entire attendance profile lookup.
+
         const linkedLogin =
           linkedUser?.login ||
           linkedUser?.username ||

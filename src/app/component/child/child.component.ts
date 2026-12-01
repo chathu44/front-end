@@ -71,6 +71,8 @@ export class ChildComponent {
 
   photoPreviewUrl: string | null = null;
 
+  selectedMedicalAttachment: File | null = null;
+
   readonly genderOptions = ['Male', 'Female', 'Other'];
   readonly bloodGroupOptions = [
     'A+',
@@ -84,6 +86,12 @@ export class ChildComponent {
   ];
 
   dtDynamicVerticalScrollExample: any;
+
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
 
   constructor(
     private childService: ChildService,
@@ -175,14 +183,6 @@ export class ChildComponent {
       );
       return;
     }
-    if (String(this.childObj.medicalNotes ?? '').length > 2000) {
-      swal(
-        'Validation error',
-        'Medical notes cannot exceed 2,000 characters in this form.',
-        'warning',
-      );
-      return;
-    }
     if (parentId === null || parentId === undefined || parentId === '') {
       swal(
         'Validation error',
@@ -228,47 +228,48 @@ export class ChildComponent {
     }
 
     const uploadAndSave = (): void => {
-      if (this.selectedPhotoFile) {
-        this.childService.uploadChildPhoto(this.selectedPhotoFile).subscribe({
-          next: (response: { photoUrl: string }): void => {
-            if (!response?.photoUrl) {
-              swal(
-                'Error!',
-                'The backend did not return the uploaded photo path.',
-                'error',
-              );
-              return;
-            }
+      const photoUpload$ = this.selectedPhotoFile
+        ? this.childService.uploadChildPhoto(this.selectedPhotoFile)
+        : of(null);
 
-            const childToSave: ChildRepresentation = {
-              ...this.childObj,
-              status: statusId,
-              photoUrl: response.photoUrl,
-            };
+      const medicalAttachmentUpload$ = this.selectedMedicalAttachment
+        ? this.childService.uploadChildMedicalAttachment(
+            this.selectedMedicalAttachment,
+          )
+        : of(null);
 
-            this.saveChildRecord(childToSave, operation);
-          },
+      forkJoin({
+        photo: photoUpload$,
+        medicalAttachment: medicalAttachmentUpload$,
+      }).subscribe({
+        next: ({ photo, medicalAttachment }: any): void => {
+          const childToSave: ChildRepresentation = {
+            ...this.childObj,
+            status: statusId,
+          };
 
-          error: (error: any): void => {
-            console.error('Child photo upload error:', error);
+          if (photo?.photoUrl) {
+            childToSave.photoUrl = photo.photoUrl;
+          }
 
-            swal(
-              'Photo Upload Failed',
-              error?.error?.message || 'Unable to upload the child photo.',
-              'error',
-            );
-          },
-        });
+          if (medicalAttachment?.medicalNotes) {
+            childToSave.medicalNotes = medicalAttachment.medicalNotes;
+          }
 
-        return;
-      }
+          this.saveChildRecord(childToSave, operation);
+        },
+        error: (error: any): void => {
+          console.error('Child attachment upload error:', error);
+          console.error('Backend response:', error?.error);
 
-      const childToSave: ChildRepresentation = {
-        ...this.childObj,
-        status: statusId,
-      };
-
-      this.saveChildRecord(childToSave, operation);
+          swal(
+            'File Upload Failed',
+            error?.error?.message ||
+              'Unable to upload the child photo or medical attachment.',
+            'error',
+          );
+        },
+      });
     };
 
     if (isAdding) {
@@ -293,6 +294,7 @@ export class ChildComponent {
   ): void {
     this.childService.createChild(childToSave, operation).subscribe({
       next: (): void => {
+        this.page = 0;
         this.GetAllChildren();
 
         swal(
@@ -356,6 +358,7 @@ export class ChildComponent {
       }
 
       this.selectedPhotoFile = null;
+      this.clearSelectedMedicalAttachment();
       scrollPageToTop();
     });
   }
@@ -367,8 +370,26 @@ export class ChildComponent {
   }
 
   GetAllChildren(): void {
-    this.childService.GetAllChildren().subscribe((allData: any) => {
-      this.children = allData?.data?.dataList || [];
+    this.childService.GetAllChildren(this.page, this.pageSize).subscribe({
+      next: (allData: any): void => {
+        const list = allData?.data?.dataList || [];
+        const totalPages = allData?.data?.totalPages || 0;
+
+        if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+          this.page = Math.max(totalPages - 1, 0);
+          this.GetAllChildren();
+          return;
+        }
+
+        this.children = list;
+        this.page = allData?.data?.page ?? this.page;
+        this.totalPages = totalPages;
+        this.totalElements = allData?.data?.totalElements || 0;
+      },
+      error: (error: any): void => {
+        console.error('Get children error:', error);
+        swal('Error!', 'Unable to load children.', 'error');
+      },
     });
   }
 
@@ -626,6 +647,103 @@ export class ChildComponent {
     return `http://localhost:8010/${normalizedPath}`;
   }
 
+  onMedicalAttachmentSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    if (!input.files || input.files.length === 0) {
+      this.selectedMedicalAttachment = null;
+      return;
+    }
+
+    const file = input.files[0];
+    const allowedExtension = /\.(pdf|jpe?g|png|docx?)$/i;
+
+    if (!allowedExtension.test(file.name)) {
+      swal(
+        'Invalid Attachment',
+        'Select a PDF, JPG, JPEG, PNG, DOC or DOCX file.',
+        'warning',
+      );
+      input.value = '';
+      this.selectedMedicalAttachment = null;
+      return;
+    }
+
+    const maxSize = 10 * 1024 * 1024;
+    if (file.size > maxSize) {
+      swal(
+        'File Too Large',
+        'The medical attachment must not exceed 10 MB.',
+        'warning',
+      );
+      input.value = '';
+      this.selectedMedicalAttachment = null;
+      return;
+    }
+
+    this.selectedMedicalAttachment = file;
+  }
+
+  isMedicalAttachment(value: string | null | undefined): boolean {
+    return typeof value === 'string' && value.includes('/medical-attachment/');
+  }
+
+  getMedicalAttachmentName(value: string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+
+    const filename = decodeURIComponent(value.split('/').pop() || value);
+    const separatorIndex = filename.indexOf('_');
+    return separatorIndex >= 0
+      ? filename.substring(separatorIndex + 1)
+      : filename;
+  }
+
+  downloadMedicalAttachment(value: string | null | undefined): void {
+    if (!value || !this.isMedicalAttachment(value)) {
+      return;
+    }
+
+    this.childService.downloadMedicalAttachment(value).subscribe({
+      next: (fileBlob: Blob): void => {
+        const objectUrl = window.URL.createObjectURL(fileBlob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download =
+          this.getMedicalAttachmentName(value) || 'medical-attachment';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
+      },
+      error: (error: any): void => {
+        console.error('Medical attachment download error:', error);
+        swal(
+          'Download Failed',
+          error?.error?.message ||
+            'Unable to download the medical attachment. Please sign in again and retry.',
+          'error',
+        );
+      },
+    });
+  }
+
+  clearSelectedMedicalAttachment(): void {
+    this.selectedMedicalAttachment = null;
+    const input = document.getElementById(
+      'medicalAttachment',
+    ) as HTMLInputElement;
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  removeMedicalAttachment(): void {
+    this.childObj.medicalNotes = '';
+    this.clearSelectedMedicalAttachment();
+  }
+
   get filteredChildren(): any[] {
     if (!this.children) {
       return [];
@@ -677,6 +795,7 @@ export class ChildComponent {
     this.selectedChildId = null;
 
     this.selectedPhotoFile = null;
+    this.selectedMedicalAttachment = null;
 
     this.photoPreviewUrl = null;
 
@@ -686,6 +805,14 @@ export class ChildComponent {
 
     if (photoInput) {
       photoInput.value = '';
+    }
+
+    const medicalAttachmentInput = document.getElementById(
+      'medicalAttachment',
+    ) as HTMLInputElement;
+
+    if (medicalAttachmentInput) {
+      medicalAttachmentInput.value = '';
     }
   }
 
@@ -843,5 +970,29 @@ export class ChildComponent {
     return String(
       matchedStatus?.name ?? matchedStatus?.statusName ?? status ?? '',
     );
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+
+    this.page = nextPage;
+    this.GetAllChildren();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    if (!Number.isFinite(value) || value <= 0) {
+      return;
+    }
+
+    this.pageSize = value;
+    this.page = 0;
+    this.GetAllChildren();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

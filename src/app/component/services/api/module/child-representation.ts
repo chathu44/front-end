@@ -14,7 +14,7 @@ export interface ChildRepresentation {
   allergies?: string;
   medicalNotes?: string;
   photoUrl?: string;
-  
+
   parent?: any;
   status?: any;
 }

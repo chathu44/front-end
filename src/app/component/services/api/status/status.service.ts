@@ -3,17 +3,14 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StatusService {
+  private baseUrl: string = 'http://localhost:8010/api/v1/status';
 
-  private baseUrl : string= 'http://localhost:8010/api/v1/status'; 
+  constructor(private http: HttpClient) {}
 
-  constructor(
-    private http:HttpClient
-  ) { }
-
-  GetAllStatus():Observable<any>{
+  GetAllStatus(): Observable<any> {
     return this.http.get(this.baseUrl);
   }
 }

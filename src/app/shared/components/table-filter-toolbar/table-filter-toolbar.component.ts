@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 import { TableColumnFilterPipe } from '../../pipes/table-column-filter.pipe';
 
 interface FilterField {
@@ -26,7 +33,9 @@ export class TableFilterToolbarComponent implements OnChanges {
   @Input() resetKey: any = null;
   @Input() hiddenFields: string[] = [];
   @Input() textFields: string[] = [];
-  @Input() optionValues: { [key: string]: Array<string | { value: string; label: string }> } = {};
+  @Input() optionValues: {
+    [key: string]: Array<string | { value: string; label: string }>;
+  } = {};
   @Input() optionItems: { [key: string]: any[] } = {};
   @Input() optionPaths: { [key: string]: string } = {};
   @Input() sortKey = '$sortField';
@@ -38,7 +47,10 @@ export class TableFilterToolbarComponent implements OnChanges {
   filterFields: FilterField[] = [];
 
   private readonly valuePipe = new TableColumnFilterPipe();
-  private readonly optionsCache = new Map<string, { source: any[]; options: FilterOption[] }>();
+  private readonly optionsCache = new Map<
+    string,
+    { source: any[]; options: FilterOption[] }
+  >();
   private countCache: {
     items: any[] | null;
     filters: { [key: string]: any };
@@ -48,9 +60,13 @@ export class TableFilterToolbarComponent implements OnChanges {
     count: number;
   } | null = null;
 
-
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['fields'] || changes['labels'] || changes['hiddenFields'] || changes['textFields']) {
+    if (
+      changes['fields'] ||
+      changes['labels'] ||
+      changes['hiddenFields'] ||
+      changes['textFields']
+    ) {
       const hidden = new Set(this.hiddenFields || []);
       this.filterFields = Object.keys(this.fields || {})
         .filter((key) => !hidden.has(key))
@@ -64,7 +80,11 @@ export class TableFilterToolbarComponent implements OnChanges {
       this.countCache = null;
     }
 
-    if (changes['optionItems'] || changes['optionValues'] || changes['optionPaths']) {
+    if (
+      changes['optionItems'] ||
+      changes['optionValues'] ||
+      changes['optionPaths']
+    ) {
       this.optionsCache.clear();
       this.countCache = null;
     }
@@ -124,7 +144,9 @@ export class TableFilterToolbarComponent implements OnChanges {
   }
 
   get activeFilterCount(): number {
-    return this.filterFields.filter((field) => this.hasValue(this.filters[field.key])).length;
+    return this.filterFields.filter((field) =>
+      this.hasValue(this.filters[field.key]),
+    ).length;
   }
 
   get hasAppliedFilters(): boolean {
@@ -137,11 +159,12 @@ export class TableFilterToolbarComponent implements OnChanges {
 
   get sortedByLabel(): string {
     const key = this.filters?.[this.sortKey];
-    return key ? (this.labels[key] || this.makeLabel(key)) : '';
+    return key ? this.labels[key] || this.makeLabel(key) : '';
   }
 
   get sortDirectionLabel(): string {
-    return String(this.filters?.[this.directionKey] || 'asc').toLowerCase() === 'desc'
+    return String(this.filters?.[this.directionKey] || 'asc').toLowerCase() ===
+      'desc'
       ? 'Descending'
       : 'Ascending';
   }
@@ -162,7 +185,8 @@ export class TableFilterToolbarComponent implements OnChanges {
 
     const values = new Map<string, string>();
     const addValue = (value: any): void => {
-      const normalized = value === null || value === undefined ? '' : String(value).trim();
+      const normalized =
+        value === null || value === undefined ? '' : String(value).trim();
       if (!normalized) return;
       const key = normalized.toLocaleLowerCase();
       if (!values.has(key)) values.set(key, normalized);
@@ -170,22 +194,26 @@ export class TableFilterToolbarComponent implements OnChanges {
 
     if (hasExplicitValues) {
       (explicitValues || []).forEach((entry: any) => {
-        if (entry && typeof entry === 'object') addValue(entry.value ?? entry.label);
+        if (entry && typeof entry === 'object')
+          addValue(entry.value ?? entry.label);
         else addValue(entry);
       });
     } else {
       this.defaultOptionsFor(field.key).forEach(addValue);
       const paths = this.optionPaths?.[field.key] || field.paths;
       for (const item of source) {
-        const raw = typeof item === 'string' || typeof item === 'number'
-          ? item
-          : this.valuePipe.readFieldValue(item, paths);
+        const raw =
+          typeof item === 'string' || typeof item === 'number'
+            ? item
+            : this.valuePipe.readFieldValue(item, paths);
         addValue(this.valuePipe.normalizeFieldValue(raw));
       }
     }
 
     const options = Array.from(values.values())
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+      .sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }),
+      )
       .map((value) => ({ value, label: value }));
 
     this.optionsCache.set(field.key, { source, options });
@@ -195,14 +223,27 @@ export class TableFilterToolbarComponent implements OnChanges {
   private defaultOptionsFor(key: string): string[] {
     const normalized = String(key || '').toLowerCase();
     if (normalized.includes('atemeal')) return ['Yes', 'No'];
-    if (normalized.includes('relationship')) return ['Mother', 'Father', 'Guardian', 'Other'];
+    if (normalized.includes('relationship'))
+      return ['Mother', 'Father', 'Guardian', 'Other'];
     if (normalized.includes('gender')) return ['Male', 'Female', 'Other'];
-    if (normalized.includes('bloodgroup')) return ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-    if (normalized.includes('floor')) return ['Ground Floor', '1st Floor', '2nd Floor', '3rd Floor'];
-    if (normalized.includes('agegroup')) return ['0-1 Years', '1-2 Years', '2-3 Years', '3-5 Years', '5+ Years'];
+    if (normalized.includes('bloodgroup'))
+      return ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+    if (normalized.includes('floor'))
+      return ['Ground Floor', '1st Floor', '2nd Floor', '3rd Floor'];
+    if (normalized.includes('agegroup'))
+      return ['0-1 Years', '1-2 Years', '2-3 Years', '3-5 Years', '5+ Years'];
     if (normalized.includes('parentnotified')) return ['Yes', 'No'];
-    if (normalized.includes('meal')) return ['Breakfast', 'Morning Snack', 'Lunch', 'Afternoon Snack', 'Dinner', 'Other'];
-    if (normalized.includes('method')) return ['Cash', 'Card', 'Bank Transfer', 'Online', 'PayHere', 'Cheque'];
+    if (normalized.includes('meal'))
+      return [
+        'Breakfast',
+        'Morning Snack',
+        'Lunch',
+        'Afternoon Snack',
+        'Dinner',
+        'Other',
+      ];
+    if (normalized.includes('method'))
+      return ['Cash', 'Card', 'Bank Transfer', 'Online', 'PayHere', 'Cheque'];
     return [];
   }
 
@@ -241,7 +282,8 @@ export class TableFilterToolbarComponent implements OnChanges {
   setValue(key: string, value: any): void {
     const field = this.filterFields.find((item) => item.key === key);
     if (field?.type === 'text') {
-      const text = value === null || value === undefined ? '' : String(value).trim();
+      const text =
+        value === null || value === undefined ? '' : String(value).trim();
       this.updateFilter(key, text ? { mode: 'text', value: text } : undefined);
       return;
     }
@@ -257,7 +299,10 @@ export class TableFilterToolbarComponent implements OnChanges {
   }
 
   setRange(key: string, bound: 'from' | 'to', value: string): void {
-    const range: { [key: string]: any } = { ...(this.filters[key] || {}), mode: 'range' };
+    const range: { [key: string]: any } = {
+      ...(this.filters[key] || {}),
+      mode: 'range',
+    };
     if (value) range[bound] = value;
     else delete range[bound];
 
@@ -306,7 +351,11 @@ export class TableFilterToolbarComponent implements OnChanges {
   private hasValue(value: any): boolean {
     if (value === null || value === undefined || value === '') return false;
     if (typeof value === 'object') {
-      return this.isProvided(value['value']) || this.isProvided(value['from']) || this.isProvided(value['to']);
+      return (
+        this.isProvided(value['value']) ||
+        this.isProvided(value['from']) ||
+        this.isProvided(value['to'])
+      );
     }
     return String(value).trim().length > 0;
   }
@@ -320,35 +369,104 @@ export class TableFilterToolbarComponent implements OnChanges {
     const normalized = `${key} ${paths}`.toLowerCase();
     if (normalized.includes('billingmonth')) return 'month';
 
-    const timeKeys = ['arrival', 'departure', 'sessionstart', 'sessionend', 'checkintime', 'checkouttime', 'checkin', 'checkout'];
-    if (timeKeys.some((term) => normalized.includes(term)) || /(^|\.)time($|\|)/.test(normalized)) return 'time';
-    if (normalized.includes('date') || normalized.includes('hiredate')) return 'date';
+    const timeKeys = [
+      'arrival',
+      'departure',
+      'sessionstart',
+      'sessionend',
+      'checkintime',
+      'checkouttime',
+      'checkin',
+      'checkout',
+    ];
+    if (
+      timeKeys.some((term) => normalized.includes(term)) ||
+      /(^|\.)time($|\|)/.test(normalized)
+    )
+      return 'time';
+    if (normalized.includes('date') || normalized.includes('hiredate'))
+      return 'date';
 
     const normalizedKey = key.toLowerCase();
-    const numberKeys = ['amount', 'balance', 'fee', 'price', 'capacity', 'studentage', 'monthlyfee', 'received', 'uniquechildren', 'averagedaily', 'utilization'];
-    if (numberKeys.some((term) => normalizedKey === term || normalizedKey.endsWith(term))) return 'number';
+    const numberKeys = [
+      'amount',
+      'balance',
+      'fee',
+      'price',
+      'capacity',
+      'studentage',
+      'monthlyfee',
+      'received',
+      'uniquechildren',
+      'averagedaily',
+      'utilization',
+    ];
+    if (
+      numberKeys.some(
+        (term) => normalizedKey === term || normalizedKey.endsWith(term),
+      )
+    )
+      return 'number';
 
     const categoryKeys = [
-      'relationship', 'gender', 'bloodgroup', 'status', 'role', 'agegroup', 'floor',
-      'classroom', 'program', 'course', 'qualification', 'type', 'method',
-      'meal', 'atemeal', 'parentnotified', 'todaystatus', 'checkedinby',
-      'checkedoutby', 'receivedby', 'paymentinvoice', 'attendanceclassroom', 'invoicechild', 'dashboardincidentchild',
+      'relationship',
+      'gender',
+      'bloodgroup',
+      'status',
+      'role',
+      'agegroup',
+      'floor',
+      'classroom',
+      'program',
+      'course',
+      'qualification',
+      'type',
+      'method',
+      'meal',
+      'atemeal',
+      'parentnotified',
+      'todaystatus',
+      'checkedinby',
+      'checkedoutby',
+      'receivedby',
+      'paymentinvoice',
+      'attendanceclassroom',
+      'invoicechild',
+      'dashboardincidentchild',
     ];
-    if (categoryKeys.some((term) => normalizedKey.includes(term))) return 'select';
-    if ((key === 'parent' || key === 'child' || key === 'program' || key === 'classroom') && (paths.includes('.') || paths.includes('@parentName'))) return 'select';
-    if (normalizedKey.includes('child') && paths.toLowerCase().includes('child.')) return 'select';
+    if (categoryKeys.some((term) => normalizedKey.includes(term)))
+      return 'select';
+    if (
+      (key === 'parent' ||
+        key === 'child' ||
+        key === 'program' ||
+        key === 'classroom') &&
+      (paths.includes('.') || paths.includes('@parentName'))
+    )
+      return 'select';
+    if (
+      normalizedKey.includes('child') &&
+      paths.toLowerCase().includes('child.')
+    )
+      return 'select';
     return 'text';
   }
 
   private makeLabel(key: string): string {
     const acronyms: { [key: string]: string } = {
-      nic: 'NIC', id: 'ID', dob: 'Date of Birth',
+      nic: 'NIC',
+      id: 'ID',
+      dob: 'Date of Birth',
     };
     return key
       .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
       .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
       .split(/[_\s]+/)
-      .map((part) => acronyms[part.toLowerCase()] || part.charAt(0).toUpperCase() + part.slice(1))
+      .map(
+        (part) =>
+          acronyms[part.toLowerCase()] ||
+          part.charAt(0).toUpperCase() + part.slice(1),
+      )
       .join(' ');
   }
 }

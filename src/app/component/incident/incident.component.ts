@@ -72,6 +72,12 @@ export class IncidentComponent implements OnInit {
     'Other',
   ];
 
+  page = 0;
+  pageSize = 5;
+  totalPages = 0;
+  totalElements = 0;
+  pageSizeOptions = [5, 10, 20];
+
   constructor(
     private incidentService: IncidentService,
     private statusService: StatusService,
@@ -290,16 +296,24 @@ export class IncidentComponent implements OnInit {
 
     this.loadingIncidents = true;
 
-    this.incidentService.GetAllIncidents().subscribe({
+    this.incidentService.GetAllIncidents(this.page, this.pageSize).subscribe({
       next: (response: any) => {
-        this.incidents = this.extractList(response);
+        const list = this.extractList(response);
+        const totalPages = response?.data?.totalPages || 0;
+        if (list.length === 0 && this.page > 0 && this.page >= totalPages) {
+          this.page = Math.max(totalPages - 1, 0);
+          this.GetAllIncidents();
+          return;
+        }
+        this.incidents = list;
+        this.page = response?.data?.page ?? this.page;
+        this.totalPages = totalPages;
+        this.totalElements = response?.data?.totalElements || 0;
         this.loadingIncidents = false;
       },
-
       error: (error: any) => {
         this.incidents = [];
         this.loadingIncidents = false;
-
         swal('Unable to load incidents', this.errorMessage(error), 'error');
       },
     });
@@ -430,20 +444,27 @@ export class IncidentComponent implements OnInit {
 
   GetAllChildList(): void {
     this.allChildList$ = forkJoin({
-      children: this.incidentService.GetAllChildList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      children: this.incidentService
+        .GetAllChildList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).pipe(
       map(({ children, statuses }: { children: any[]; statuses: any[] }) => {
         this.allStatus = statuses;
         this.allChildFilterOptions = children.filter((item: any) => {
-          const statusName = normalizeLookupName(resolveRecordStatusName(item, statuses));
+          const statusName = normalizeLookupName(
+            resolveRecordStatusName(item, statuses),
+          );
           return ['active', 'withdrawn', 'graduated'].includes(statusName);
         });
         return children.filter((item: any) => isActiveRecord(item, statuses));
       }),
-      map((items: any[]) => items.map((item: any) => ({ ...item, dropdownLabel: this.childLabel(item) }))),
+      map((items: any[]) =>
+        items.map((item: any) => ({
+          ...item,
+          dropdownLabel: this.childLabel(item),
+        })),
+      ),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
     this.allChildList$.subscribe({
@@ -454,15 +475,19 @@ export class IncidentComponent implements OnInit {
 
   GetAllClassroomList(): void {
     this.allClassroomList$ = forkJoin({
-      classrooms: this.incidentService.GetAllClassroomList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      classrooms: this.incidentService
+        .GetAllClassroomList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).pipe(
-      map(({ classrooms, statuses }: { classrooms: any[]; statuses: any[] }) => {
-        this.allStatus = statuses;
-        return classrooms.filter((item: any) => isOpenOrFullRecord(item, statuses));
-      }),
+      map(
+        ({ classrooms, statuses }: { classrooms: any[]; statuses: any[] }) => {
+          this.allStatus = statuses;
+          return classrooms.filter((item: any) =>
+            isOpenOrFullRecord(item, statuses),
+          );
+        },
+      ),
       map((items: any[]) =>
         items.map((item: any) => ({
           ...item,
@@ -486,9 +511,9 @@ export class IncidentComponent implements OnInit {
 
   GetAllReportedByList(): void {
     this.allReportedByList$ = forkJoin({
-      staff: this.incidentService.GetAllReportedByList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      staff: this.incidentService
+        .GetAllReportedByList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).pipe(
       map(({ staff, statuses }: { staff: any[]; statuses: any[] }) => {
@@ -686,5 +711,24 @@ export class IncidentComponent implements OnInit {
       error?.message ||
       `Request failed (HTTP ${error?.status ?? 'unknown'}). Check the Spring Boot console.`
     );
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 0 || nextPage >= this.totalPages || nextPage === this.page) {
+      return;
+    }
+    this.page = nextPage;
+    this.GetAllIncidents();
+  }
+
+  changePageSize(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+    this.pageSize = value;
+    this.page = 0;
+    this.GetAllIncidents();
+  }
+
+  get pageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
   }
 }

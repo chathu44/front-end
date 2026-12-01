@@ -70,7 +70,9 @@
 }
 
 @keyframes report-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .period-card,
@@ -171,7 +173,9 @@
   color: #5c6f84;
   font-size: 10px;
   font-weight: 700;
-  transition: background .15s ease, border-color .15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .period-chip:hover {
@@ -254,9 +258,18 @@
   font-size: 9px;
 }
 
-.collection-metric .metric-icon { color: #19836e; background: #e9f7f2; }
-.outstanding-metric .metric-icon { color: #a56b19; background: #fff5e5; }
-.incident-metric .metric-icon { color: #b5473f; background: #fff0ef; }
+.collection-metric .metric-icon {
+  color: #19836e;
+  background: #e9f7f2;
+}
+.outstanding-metric .metric-icon {
+  color: #a56b19;
+  background: #fff5e5;
+}
+.incident-metric .metric-icon {
+  color: #b5473f;
+  background: #fff0ef;
+}
 
 .report-tabs {
   display: flex;
@@ -281,13 +294,16 @@
   color: #718197;
   font-size: 11px;
   font-weight: 700;
-  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .report-tabs button.active {
   background: #fff;
   color: #285a9c;
-  box-shadow: 0 2px 7px rgba(32, 56, 86, .09);
+  box-shadow: 0 2px 7px rgba(32, 56, 86, 0.09);
 }
 
 .section-heading {
@@ -368,8 +384,14 @@
   font-size: 15px;
 }
 
-.chart-icon.green { color: #19836e; background: #e9f7f2; }
-.chart-icon.amber { color: #a56b19; background: #fff5e5; }
+.chart-icon.green {
+  color: #19836e;
+  background: #e9f7f2;
+}
+.chart-icon.amber {
+  color: #a56b19;
+  background: #fff5e5;
+}
 .chart-area {
   position: relative;
   width: 100%;
@@ -545,8 +567,12 @@
   overflow-wrap: anywhere;
 }
 
-.finance-highlight.collected strong { color: #17816c; }
-.finance-highlight.overdue strong { color: #b5473f; }
+.finance-highlight.collected strong {
+  color: #17816c;
+}
+.finance-highlight.overdue strong {
+  color: #b5473f;
+}
 
 .occupancy-note {
   display: flex;
@@ -604,7 +630,9 @@
 }
 
 @media (max-width: 900px) {
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 680px) {
@@ -626,17 +654,168 @@
     min-width: calc(50% - 6px);
     flex: 1 1 calc(50% - 6px);
   }
-  .quick-periods { width: 100%; }
-  .period-chip { flex: 1 1 calc(50% - 5px); }
-  .metric-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .metric-card { min-height: 116px; padding: 12px; }
-  .metric-card > strong { font-size: 18px; }
-  .chart-grid { grid-template-columns: 1fr; }
-  .chart-card-wide { grid-column: auto; }
-  .overview-footer { grid-template-columns: 1fr; }
-  .report-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .report-tabs button { justify-content: center; padding: 8px 6px; }
-  .finance-highlight-grid { grid-template-columns: 1fr; }
-  .section-heading { align-items: flex-start; }
-  .validation-message { flex-basis: 100%; padding-left: 0; margin: 0; }
+  .quick-periods {
+    width: 100%;
+  }
+  .period-chip {
+    flex: 1 1 calc(50% - 5px);
+  }
+  .metric-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .metric-card {
+    min-height: 116px;
+    padding: 12px;
+  }
+  .metric-card > strong {
+    font-size: 18px;
+  }
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+  .chart-card-wide {
+    grid-column: auto;
+  }
+  .overview-footer {
+    grid-template-columns: 1fr;
+  }
+  .report-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-tabs button {
+    justify-content: center;
+    padding: 8px 6px;
+  }
+  .finance-highlight-grid {
+    grid-template-columns: 1fr;
+  }
+  .section-heading {
+    align-items: flex-start;
+  }
+  .validation-message {
+    flex-basis: 100%;
+    padding-left: 0;
+    margin: 0;
+  }
+}
+
+/* Additional daycare reports */
+.report-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+
+.report-tabs button {
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.report-control-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 15px;
+  margin-bottom: 13px;
+  border: 1px solid #e5ebf3;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.report-search-field,
+.report-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 210px;
+  flex: 0 1 290px;
+}
+
+.report-search-field.wide-search {
+  flex: 1 1 360px;
+}
+
+.report-search-field label,
+.report-select-field label {
+  color: #65758a;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.report-search-field .form-control,
+.report-select-field .form-select {
+  min-height: 37px;
+  border-color: #dce4ee;
+  border-radius: 8px;
+  color: #344d68;
+  font-size: 11px;
+}
+
+.report-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f7faff;
+  color: #71849b;
+  font-size: 10px;
+}
+
+.classroom-summary-card {
+  margin-bottom: 14px;
+}
+
+.attendance-classroom-control {
+  padding-bottom: 0;
+  border: 0;
+  background: transparent;
+}
+
+.parent-child-report-table,
+.incident-report-table {
+  min-width: 1320px;
+}
+
+.menu-cell {
+  min-width: 260px;
+  max-width: 520px;
+  white-space: normal;
+}
+
+.description-cell {
+  min-width: 180px;
+  max-width: 340px;
+  white-space: normal;
+  line-height: 1.5;
+}
+
+.not-notified-pill {
+  background: #fff0ef;
+  color: #b5473f;
+}
+
+@media (max-width: 680px) {
+  .report-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-control-row {
+    align-items: stretch;
+  }
+
+  .report-search-field,
+  .report-select-field,
+  .report-search-field.wide-search {
+    min-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .report-hint {
+    margin-left: 0;
+  }
 }

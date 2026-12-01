@@ -6,8 +6,16 @@
   place-items: center;
   padding: 1.5rem;
   background:
-    radial-gradient(1200px 600px at 10% 10%, rgba(15, 118, 110, 0.18), transparent 55%),
-    radial-gradient(900px 500px at 90% 80%, rgba(11, 31, 51, 0.18), transparent 50%),
+    radial-gradient(
+      1200px 600px at 10% 10%,
+      rgba(15, 118, 110, 0.18),
+      transparent 55%
+    ),
+    radial-gradient(
+      900px 500px at 90% 80%,
+      rgba(11, 31, 51, 0.18),
+      transparent 50%
+    ),
     linear-gradient(145deg, #e9e4da 0%, #f6f3ee 45%, #dfe8e6 100%);
 }
 
@@ -37,8 +45,12 @@
 }
 
 @keyframes drift {
-  from { transform: translateY(0) scale(1); }
-  to { transform: translateY(18px) scale(1.05); }
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(18px) scale(1.05);
+  }
 }
 
 .auth-layout {
@@ -52,8 +64,14 @@
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .auth-brand {
@@ -62,7 +80,8 @@
   border-radius: 22px;
   background:
     linear-gradient(160deg, rgba(11, 31, 51, 0.92), rgba(15, 118, 110, 0.78)),
-    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=60') center/cover;
+    url("https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=60")
+      center/cover;
   min-height: 460px;
   display: flex;
   flex-direction: column;

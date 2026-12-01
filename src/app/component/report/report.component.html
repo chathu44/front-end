@@ -4,8 +4,9 @@
       <div class="eyebrow">BRIGHTCARE MANAGEMENT</div>
       <h1>Reports &amp; Analytics</h1>
       <p>
-        Review attendance, fee collection and classroom occupancy from one
-        place.
+        Review active children and staff, family enrollments, classroom
+        attendance, meal plans, child incidents, fee collection and room
+        occupancy.
       </p>
       <small class="updated-label" *ngIf="lastUpdated">
         <i class="bi bi-clock-history"></i>
@@ -47,7 +48,7 @@
       <div class="period-icon"><i class="bi bi-calendar3"></i></div>
       <div>
         <h2>Report period</h2>
-        <p>Choose the dates you want to include in the reports.</p>
+        <p>Choose the reporting period for reports that use date filters.</p>
       </div>
     </div>
 
@@ -174,10 +175,31 @@
       </button>
       <button
         type="button"
+        [class.active]="activeReport === 'activeChildren'"
+        (click)="selectReport('activeChildren')"
+      >
+        <i class="bi bi-people"></i> Active Children
+      </button>
+      <button
+        type="button"
+        [class.active]="activeReport === 'staffByClassroom'"
+        (click)="selectReport('staffByClassroom')"
+      >
+        <i class="bi bi-person-badge"></i> Active Staff
+      </button>
+      <button
+        type="button"
+        [class.active]="activeReport === 'parentChildren'"
+        (click)="selectReport('parentChildren')"
+      >
+        <i class="bi bi-person-hearts"></i> Parent &amp; Child Details
+      </button>
+      <button
+        type="button"
         [class.active]="activeReport === 'attendance'"
         (click)="selectReport('attendance')"
       >
-        <i class="bi bi-calendar2-check"></i> Attendance
+        <i class="bi bi-calendar2-check"></i> Attendance by Classroom
       </button>
       <button
         type="button"
@@ -192,6 +214,20 @@
         (click)="selectReport('occupancy')"
       >
         <i class="bi bi-building"></i> Classroom Occupancy
+      </button>
+      <button
+        type="button"
+        [class.active]="activeReport === 'mealPlans'"
+        (click)="selectReport('mealPlans')"
+      >
+        <i class="bi bi-egg-fried"></i> Meal Plans
+      </button>
+      <button
+        type="button"
+        [class.active]="activeReport === 'incidents'"
+        (click)="selectReport('incidents')"
+      >
+        <i class="bi bi-clipboard2-pulse"></i> Child Incidents
       </button>
     </nav>
 
@@ -280,16 +316,272 @@
       </div>
     </section>
 
+    <section class="detail-section" *ngIf="activeReport === 'activeChildren'">
+      <div class="section-heading">
+        <div>
+          <h2>Active children list</h2>
+          <p>
+            Children with an Active child status and an Active enrollment whose
+            start date falls within the selected report period.
+          </p>
+        </div>
+        <span class="record-count"
+          >{{ activeChildrenRows.length }} children</span
+        >
+      </div>
+      <div class="report-control-row">
+        <div class="report-search-field">
+          <label for="activeChildSearch">Search children</label>
+          <input
+            id="activeChildSearch"
+            class="form-control"
+            type="search"
+            [(ngModel)]="activeChildSearch"
+            placeholder="Search child, parent, code or classroom"
+          />
+        </div>
+        <div class="report-hint">
+          <i class="bi bi-calendar-range"></i> Date range uses the active
+          enrollment start date.
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="table report-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Child Code</th>
+                <th>Child</th>
+                <th>Date of Birth</th>
+                <th>Parent / Guardian</th>
+                <th>Contact</th>
+                <th>Classroom</th>
+                <th>Program</th>
+                <th>Start Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of activeChildrenRows">
+                <td>{{ row.code }}</td>
+                <td class="primary-cell">{{ row.child }}</td>
+                <td>{{ row.dateOfBirth }}</td>
+                <td>{{ row.parent }}</td>
+                <td>{{ row.parentPhone }}</td>
+                <td>{{ row.classroom }}</td>
+                <td>{{ row.program }}</td>
+                <td>{{ row.startDate }}</td>
+              </tr>
+              <tr *ngIf="activeChildrenRows.length === 0">
+                <td colspan="8" class="empty-cell">
+                  No active children with an active enrollment starting in this
+                  date range.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section" *ngIf="activeReport === 'staffByClassroom'">
+      <div class="section-heading">
+        <div>
+          <h2>Active staff by classroom</h2>
+          <p>Current active staff and their primary classroom assignments.</p>
+        </div>
+        <span class="record-count"
+          >{{ activeStaffRows.length }} staff members</span
+        >
+      </div>
+      <div class="report-control-row">
+        <div class="report-select-field">
+          <label for="staffClassroomFilter">Classroom</label>
+          <select
+            id="staffClassroomFilter"
+            class="form-select"
+            [(ngModel)]="selectedStaffClassroomId"
+          >
+            <option [ngValue]="''">All classrooms</option>
+            <option *ngFor="let room of classrooms" [ngValue]="room.id">
+              {{ classroomName(room) }}
+            </option>
+          </select>
+        </div>
+        <div class="report-search-field">
+          <label for="staffReportSearch">Search staff</label>
+          <input
+            id="staffReportSearch"
+            class="form-control"
+            type="search"
+            [(ngModel)]="staffSearch"
+            placeholder="Search name, code or role"
+          />
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="table report-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Staff Code</th>
+                <th>Staff Name</th>
+                <th>Role</th>
+                <th>Phone</th>
+                <th>Classroom</th>
+                <th>Hire Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of activeStaffRows">
+                <td>{{ row.code }}</td>
+                <td class="primary-cell">{{ row.name }}</td>
+                <td>{{ row.role }}</td>
+                <td>{{ row.phone }}</td>
+                <td>{{ row.classroom }}</td>
+                <td>{{ row.hireDate }}</td>
+              </tr>
+              <tr *ngIf="activeStaffRows.length === 0">
+                <td colspan="6" class="empty-cell">
+                  No active staff found for this classroom.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section" *ngIf="activeReport === 'parentChildren'">
+      <div class="section-heading">
+        <div>
+          <h2>Parent-related child details</h2>
+          <p>
+            Parent and guardian contact details alongside each child's
+            enrollment, program and classroom information.
+          </p>
+        </div>
+        <span class="record-count">{{ parentChildRows.length }} records</span>
+      </div>
+      <div class="report-control-row">
+        <div class="report-search-field wide-search">
+          <label for="parentChildSearch">Search parent or child</label>
+          <input
+            id="parentChildSearch"
+            class="form-control"
+            type="search"
+            [(ngModel)]="parentChildSearch"
+            placeholder="Search parent, child, phone, enrollment or program"
+          />
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table
+            class="table report-table align-middle mb-0 parent-child-report-table"
+          >
+            <thead>
+              <tr>
+                <th>Parent Code</th>
+                <th>Parent / Guardian</th>
+                <th>Relationship</th>
+                <th>Phone</th>
+                <th>Child Code</th>
+                <th>Child</th>
+                <th>Enrollment</th>
+                <th>Program</th>
+                <th>Classroom</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Enrollment Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of parentChildRows">
+                <td>{{ row.parentCode }}</td>
+                <td class="primary-cell">{{ row.parent }}</td>
+                <td>{{ row.relationship }}</td>
+                <td>{{ row.phone }}</td>
+                <td>{{ row.childCode }}</td>
+                <td class="primary-cell">{{ row.child }}</td>
+                <td>{{ row.enrollment }}</td>
+                <td>{{ row.program }}</td>
+                <td>{{ row.classroom }}</td>
+                <td>{{ row.startDate }}</td>
+                <td>{{ row.endDate }}</td>
+                <td>
+                  <span class="status-pill">{{ row.enrollmentStatus }}</span>
+                </td>
+              </tr>
+              <tr *ngIf="parentChildRows.length === 0">
+                <td colspan="12" class="empty-cell">
+                  No parent and child records found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section class="detail-section" *ngIf="activeReport === 'attendance'">
       <div class="section-heading">
         <div>
-          <h2>Attendance summary</h2>
+          <h2>Attendance by classroom</h2>
           <p>
-            Attendance records and arrival and departure details within the
-            selected period.
+            Classroom attendance totals and individual arrival and departure
+            records within the selected period.
           </p>
         </div>
         <span class="record-count">{{ attendanceRows.length }} records</span>
+      </div>
+
+      <div class="report-control-row attendance-classroom-control">
+        <div class="report-select-field">
+          <label for="attendanceClassroomFilter">Classroom</label>
+          <select
+            id="attendanceClassroomFilter"
+            class="form-select"
+            [(ngModel)]="selectedAttendanceClassroomId"
+          >
+            <option [ngValue]="''">All classrooms</option>
+            <option *ngFor="let room of classrooms" [ngValue]="room.id">
+              {{ classroomName(room) }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="table-card classroom-summary-card">
+        <div class="table-responsive">
+          <table class="table report-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Classroom</th>
+                <th class="text-end">Records</th>
+                <th class="text-end">Unique Children</th>
+                <th class="text-end">Present</th>
+                <th class="text-end">Absent</th>
+                <th class="text-end">Late</th>
+                <th class="text-end">Left Early</th>
+                <th class="text-end">Still in Care</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of attendanceByClassroomRows">
+                <td class="primary-cell">{{ row.classroom }}</td>
+                <td class="text-end">{{ row.records }}</td>
+                <td class="text-end">{{ row.uniqueChildren }}</td>
+                <td class="text-end">{{ row.present }}</td>
+                <td class="text-end">{{ row.absent }}</td>
+                <td class="text-end">{{ row.late }}</td>
+                <td class="text-end">{{ row.leftEarly }}</td>
+                <td class="text-end">{{ row.stillInCare }}</td>
+              </tr>
+              <tr *ngIf="attendanceByClassroomRows.length === 0">
+                <td colspan="8" class="empty-cell">No classrooms found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div
@@ -389,9 +681,6 @@
                       : attendanceFilterFields
                       : '$attendanceReportSort'
                       : '$attendanceReportSortDirection'
-                    | tablePaginate
-                      : reportTablePagination1.page
-                      : reportTablePagination1.pageSize
                 "
               >
                 <td>{{ row.date | date: "mediumDate" }}</td>
@@ -410,11 +699,145 @@
               </tr>
             </tbody>
           </table>
-          <app-table-pagination
-            #reportTablePagination1
-            [totalItems]="reportTableToolbar1.filteredCount"
-            [resetKey]="attendanceTableFilters"
-          ></app-table-pagination>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section" *ngIf="activeReport === 'mealPlans'">
+      <div class="section-heading">
+        <div>
+          <h2>Meal plan by classroom</h2>
+          <p>
+            Meals scheduled for each classroom during the selected report
+            period. Centre-wide plans are shown as All classrooms.
+          </p>
+        </div>
+        <span class="record-count">{{ mealPlanRows.length }} meal plans</span>
+      </div>
+      <div class="report-control-row">
+        <div class="report-select-field">
+          <label for="mealClassroomFilter">Classroom</label>
+          <select
+            id="mealClassroomFilter"
+            class="form-select"
+            [(ngModel)]="selectedMealClassroomId"
+          >
+            <option [ngValue]="''">All classrooms</option>
+            <option *ngFor="let room of classrooms" [ngValue]="room.id">
+              {{ classroomName(room) }}
+            </option>
+          </select>
+        </div>
+        <div class="report-search-field">
+          <label for="mealPlanSearch">Search meal plans</label>
+          <input
+            id="mealPlanSearch"
+            class="form-control"
+            type="search"
+            [(ngModel)]="mealPlanSearch"
+            placeholder="Search meal type or menu item"
+          />
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="table report-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Meal Date</th>
+                <th>Classroom</th>
+                <th>Meal Type</th>
+                <th>Menu Items</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of mealPlanRows">
+                <td>{{ row.date }}</td>
+                <td class="primary-cell">{{ row.classroom }}</td>
+                <td>{{ row.mealType }}</td>
+                <td class="menu-cell">{{ row.menuItems }}</td>
+              </tr>
+              <tr *ngIf="mealPlanRows.length === 0">
+                <td colspan="4" class="empty-cell">
+                  No meal plans found for the selected date range and classroom.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section" *ngIf="activeReport === 'incidents'">
+      <div class="section-heading">
+        <div>
+          <h2>Child incident report</h2>
+          <p>
+            Incidents recorded for children during the selected report period,
+            including actions taken and parent notification status.
+          </p>
+        </div>
+        <span class="record-count">{{ incidentRows.length }} incidents</span>
+      </div>
+      <div class="report-control-row">
+        <div class="report-search-field wide-search">
+          <label for="incidentReportSearch">Search incidents</label>
+          <input
+            id="incidentReportSearch"
+            class="form-control"
+            type="search"
+            [(ngModel)]="incidentSearch"
+            placeholder="Search incident, child, classroom, type or staff member"
+          />
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table
+            class="table report-table align-middle mb-0 incident-report-table"
+          >
+            <thead>
+              <tr>
+                <th>Incident Code</th>
+                <th>Date &amp; Time</th>
+                <th>Child</th>
+                <th>Classroom</th>
+                <th>Incident Type</th>
+                <th>Description</th>
+                <th>Action Taken</th>
+                <th>Reported By</th>
+                <th>Parent Notified</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of incidentRows">
+                <td>{{ row.code }}</td>
+                <td>{{ row.date }}</td>
+                <td class="primary-cell">{{ row.child }}</td>
+                <td>{{ row.classroom }}</td>
+                <td>{{ row.type }}</td>
+                <td class="description-cell">{{ row.description }}</td>
+                <td class="description-cell">{{ row.actionTaken }}</td>
+                <td>{{ row.reportedBy }}</td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.not-notified-pill]="row.parentNotified === 'No'"
+                    >{{ row.parentNotified }}</span
+                  >
+                </td>
+                <td>
+                  <span class="status-pill">{{ row.status }}</span>
+                </td>
+              </tr>
+              <tr *ngIf="incidentRows.length === 0">
+                <td colspan="10" class="empty-cell">
+                  No child incidents found for the selected date range.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -532,9 +955,6 @@
                       : financeFilterFields
                       : '$financeReportSort'
                       : '$financeReportSortDirection'
-                    | tablePaginate
-                      : reportTablePagination2.page
-                      : reportTablePagination2.pageSize
                 "
               >
                 <td>{{ row.date }}</td>
@@ -553,11 +973,6 @@
               </tr>
             </tbody>
           </table>
-          <app-table-pagination
-            #reportTablePagination2
-            [totalItems]="reportTableToolbar2.filteredCount"
-            [resetKey]="financeTableFilters"
-          ></app-table-pagination>
         </div>
       </div>
     </section>
@@ -677,9 +1092,6 @@
                       : occupancyFilterFields
                       : '$occupancyReportSort'
                       : '$occupancyReportSortDirection'
-                    | tablePaginate
-                      : reportTablePagination3.page
-                      : reportTablePagination3.pageSize
                 "
               >
                 <td>
@@ -715,11 +1127,6 @@
               </tr>
             </tbody>
           </table>
-          <app-table-pagination
-            #reportTablePagination3
-            [totalItems]="reportTableToolbar3.filteredCount"
-            [resetKey]="occupancyTableFilters"
-          ></app-table-pagination>
         </div>
       </div>
     </section>

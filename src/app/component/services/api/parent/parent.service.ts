@@ -31,8 +31,16 @@ export class ParentService {
     }
   }
 
-  GetAllParents(): Observable<any> {
-    return this.http.get(this.baseUrl);
+  GetAllParents(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.baseUrl);
+    }
+    return this.http.get(this.baseUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   GetParentById(ID: any): Observable<any> {

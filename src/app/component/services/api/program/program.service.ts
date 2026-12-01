@@ -61,8 +61,16 @@ export class ProgramService {
     return this.http.put(this.baseUrl + '/' + payload.id, payload);
   }
 
-  GetAllPrograms(): Observable<any> {
-    return this.http.get(this.baseUrl);
+  GetAllPrograms(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.baseUrl);
+    }
+    return this.http.get(this.baseUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   GetProgramById(ID: any): Observable<any> {

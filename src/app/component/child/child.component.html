@@ -61,6 +61,7 @@
                 <div class="col-md-6">
                   <label for="firstName" class="form-label">
                     First Name
+
                     <span class="required">*</span>
                   </label>
 
@@ -88,6 +89,7 @@
                 <div class="col-md-6">
                   <label for="lastName" class="form-label">
                     Last Name
+
                     <span class="required">*</span>
                   </label>
 
@@ -115,6 +117,7 @@
                 <div class="col-md-4">
                   <label for="dateOfBirth" class="form-label">
                     Date of Birth
+
                     <span class="required">*</span>
                   </label>
 
@@ -140,6 +143,7 @@
                 <div class="col-md-4">
                   <label for="gender" class="form-label">
                     Gender
+
                     <span class="required">*</span>
                   </label>
 
@@ -205,6 +209,7 @@
                   <div class="col-md-8">
                     <label for="childParent" class="form-label">
                       Parent / Guardian
+
                       <span class="required">*</span>
                     </label>
 
@@ -229,11 +234,13 @@
                       appendTo="body"
                       placeholder="Select active Parent / Guardian"
                     ></ng-select>
+
                     <small
                       class="text-warning d-block mt-2"
                       *ngIf="selectedInactiveParentLabel"
                     >
                       This child is currently linked to
+
                       {{ selectedInactiveParentLabel }}. Inactive parents are
                       not selectable. The existing link will be kept unless you
                       choose an active parent.
@@ -289,20 +296,87 @@
                 </div>
 
                 <div class="col-md-6">
-                  <label for="medicalNotes" class="form-label">
-                    Medical Notes
+                  <label for="medicalAttachment" class="form-label">
+                    Medical Note Attachment
                   </label>
 
-                  <textarea
-                    class="form-control textarea-control"
-                    id="medicalNotes"
-                    name="medicalNotes"
-                    rows="4"
-                    [(ngModel)]="childObj.medicalNotes"
-                    maxlength="2000"
-                    placeholder="Enter medical conditions or special care instructions"
+                  <input
+                    type="file"
+                    class="form-control"
+                    id="medicalAttachment"
+                    name="medicalAttachment"
+                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                    (change)="onMedicalAttachmentSelected($event)"
+                  />
+
+                  <div class="photo-help mt-2">
+                    <i class="bi bi-paperclip me-1"></i>
+                    PDF, JPG, JPEG, PNG, DOC or DOCX
+                    <span class="mx-1">•</span>
+                    Maximum 10 MB
+                  </div>
+
+                  <div class="selected-file" *ngIf="selectedMedicalAttachment">
+                    <i class="bi bi-check-circle-fill"></i>
+                    {{ selectedMedicalAttachment.name }}
+                    <button
+                      type="button"
+                      class="attachment-remove-btn ms-2"
+                      title="Remove selected file"
+                      (click)="clearSelectedMedicalAttachment()"
+                    >
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+
+                  <div
+                    class="attachment-file-row mt-3"
+                    *ngIf="
+                      !selectedMedicalAttachment &&
+                      isMedicalAttachment(childObj.medicalNotes)
+                    "
                   >
-                  </textarea>
+                    <div class="attachment-file-name">
+                      <i class="bi bi-paperclip me-1"></i>
+                      {{ getMedicalAttachmentName(childObj.medicalNotes) }}
+                      <small class="d-block">Existing medical attachment</small>
+                    </div>
+                    <div class="attachment-actions">
+                      <button
+                        type="button"
+                        class="attachment-link-btn"
+                        title="Download medical attachment"
+                        (click)="
+                          downloadMedicalAttachment(childObj.medicalNotes)
+                        "
+                      >
+                        <i class="bi bi-download"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="attachment-remove-btn"
+                        title="Remove attachment from this child record"
+                        (click)="removeMedicalAttachment()"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    class="legacy-medical-note mt-2"
+                    *ngIf="
+                      !selectedMedicalAttachment &&
+                      childObj.medicalNotes &&
+                      !isMedicalAttachment(childObj.medicalNotes)
+                    "
+                  >
+                    Existing medical note: {{ childObj.medicalNotes }}
+                    <small class="d-block"
+                      >This older text value will be preserved until you replace
+                      or remove it.</small
+                    >
+                  </div>
                 </div>
               </div>
 
@@ -338,7 +412,9 @@
                       <i class="bi bi-image me-1"></i>
 
                       JPG, JPEG or PNG
+
                       <span class="mx-1">•</span>
+
                       Maximum 5 MB
                     </div>
 
@@ -376,6 +452,7 @@
                   (click)="ClearForm()"
                 >
                   <i class="bi bi-arrow-counterclockwise me-1"></i>
+
                   Clear
                 </button>
 
@@ -427,6 +504,7 @@
           <div class="profile-name-area">
             <h4>
               {{ childObj.firstName || "Child" }}
+
               {{ childObj.lastName || "Name" }}
             </h4>
 
@@ -516,7 +594,8 @@
               <strong> Health Reminder </strong>
 
               <p>
-                Keep allergies and medical notes up to date for safe childcare.
+                Keep allergy information and medical attachments up to date for
+                safe childcare.
               </p>
             </div>
           </div>
@@ -541,6 +620,7 @@
                 </small>
               </div>
             </div>
+
             <div class="children-count">
               {{
                 (
@@ -549,19 +629,27 @@
                     : tableFilters
                     : {
                         child: "firstName|lastName|fullName|childCode|id",
+
                         dateOfBirth: "dateOfBirth",
+
                         gender: "gender",
+
                         bloodGroup: "bloodGroup",
+
                         allergies: "allergies",
+
                         medicalNotes: "medicalNotes",
+
                         parent:
                           "parent.fullName|parent.parentName|parent.phone|parent.parentCode|parent.id",
+
                         status: "status.name|status.statusName|status",
                       }
                     : "$sort_child_1"
                     : "$sort_child_1_direction"
                 ).length
               }}
+
               Children
             </div>
           </div>
@@ -571,23 +659,37 @@
             [items]="filteredChildren"
             [fields]="{
               child: 'firstName|lastName|fullName|childCode|id',
+
               dateOfBirth: 'dateOfBirth',
+
               gender: 'gender',
+
               bloodGroup: 'bloodGroup',
+
               allergies: 'allergies',
+
               medicalNotes: 'medicalNotes',
+
               parent:
                 'parent.fullName|parent.parentName|parent.phone|parent.parentCode|parent.id',
+
               status: 'status.name|status.statusName|status',
             }"
             [labels]="{
               child: 'Child',
+
               dateOfBirth: 'Date of Birth',
+
               gender: 'Gender',
+
               bloodGroup: 'Blood Group',
+
               allergies: 'Allergies',
-              medicalNotes: 'Medical Notes',
+
+              medicalNotes: 'Medical Attachment',
+
               parent: 'Parent / Guardian',
+
               status: 'Status',
             }"
             [optionItems]="{ parent: allParentFilterOptions }"
@@ -601,6 +703,7 @@
             heading="Filter and sort"
             [resetKey]="tableFilters"
           ></app-table-filter-toolbar>
+
           <div class="table-responsive">
             <table class="table child-table align-middle mb-0">
               <thead>
@@ -662,7 +765,7 @@
                     [sortDirectionKey]="'$sort_child_1_direction'"
                     (sortFiltersChange)="tableFilters = $event"
                   >
-                    Medical Notes
+                    Medical Attachment
                   </th>
 
                   <th
@@ -697,20 +800,24 @@
                         : tableFilters
                         : {
                             child: 'firstName|lastName|fullName|childCode|id',
+
                             dateOfBirth: 'dateOfBirth',
+
                             gender: 'gender',
+
                             bloodGroup: 'bloodGroup',
+
                             allergies: 'allergies',
+
                             medicalNotes: 'medicalNotes',
+
                             parent:
                               'parent.fullName|parent.parentName|parent.phone|parent.parentCode|parent.id',
+
                             status: 'status.name|status.statusName|status',
                           }
                         : '$sort_child_1'
                         : '$sort_child_1_direction'
-                      | tablePaginate
-                        : childTablePagination1.page
-                        : childTablePagination1.pageSize
                   "
                   class="child-row"
                   [class.selected-row]="selectedChildId == child.id"
@@ -737,6 +844,7 @@
                       <div>
                         <div class="table-child-name">
                           {{ child.firstName }}
+
                           {{ child.lastName }}
                         </div>
 
@@ -770,12 +878,30 @@
                   </td>
 
                   <td>
-                    <div
-                      class="table-note"
-                      [title]="child.medicalNotes || 'None'"
+                    <button
+                      *ngIf="isMedicalAttachment(child.medicalNotes)"
+                      type="button"
+                      class="table-attachment-btn"
+                      [title]="getMedicalAttachmentName(child.medicalNotes)"
+                      (click)="
+                        downloadMedicalAttachment(child.medicalNotes);
+                        $event.stopPropagation()
+                      "
                     >
-                      {{ child.medicalNotes || "None" }}
+                      <i class="bi bi-paperclip me-1"></i>
+                      {{ getMedicalAttachmentName(child.medicalNotes) }}
+                    </button>
+                    <div
+                      *ngIf="
+                        child.medicalNotes &&
+                        !isMedicalAttachment(child.medicalNotes)
+                      "
+                      class="table-note"
+                      [title]="child.medicalNotes"
+                    >
+                      {{ child.medicalNotes }}
                     </div>
+                    <span *ngIf="!child.medicalNotes">-</span>
                   </td>
 
                   <td>
@@ -801,6 +927,7 @@
                         placeholder="Select status"
                         class="status-select"
                       ></ng-select>
+
                       <button
                         *ngIf="canUpdate && child.statusChanged"
                         type="button"
@@ -859,13 +986,20 @@
                         : tableFilters
                         : {
                             child: 'firstName|lastName|fullName|childCode|id',
+
                             dateOfBirth: 'dateOfBirth',
+
                             gender: 'gender',
+
                             bloodGroup: 'bloodGroup',
+
                             allergies: 'allergies',
+
                             medicalNotes: 'medicalNotes',
+
                             parent:
                               'parent.fullName|parent.parentName|parent.phone|parent.parentCode|parent.id',
+
                             status: 'status.name|status.statusName|status',
                           }
                         : '$sort_child_1'
@@ -885,11 +1019,77 @@
                 </tr>
               </tbody>
             </table>
-            <app-table-pagination
-              #childTablePagination1
-              [totalItems]="childTableToolbar1.filteredCount"
-              [resetKey]="tableFilters"
-            ></app-table-pagination>
+
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+              *ngIf="totalElements > 0"
+            >
+              <div class="d-flex align-items-center gap-2">
+                <label class="mb-0" for="childPageSize">Rows</label>
+
+                <select
+                  id="childPageSize"
+                  class="form-select form-select-sm w-auto"
+                  (change)="changePageSize($event)"
+                >
+                  <option
+                    *ngFor="let option of pageSizeOptions"
+                    [value]="option"
+                    [selected]="option === pageSize"
+                  >
+                    {{ option }}
+                  </option>
+                </select>
+
+                <span
+                  >Page {{ page + 1 }} of {{ totalPages }} ({{
+                    totalElements
+                  }}
+                  children)</span
+                >
+              </div>
+
+              <nav>
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="page === 0">
+                    <button
+                      class="page-link"
+                      type="button"
+                      (click)="goToPage(page - 1)"
+                    >
+                      Previous
+                    </button>
+                  </li>
+
+                  <li
+                    class="page-item"
+                    *ngFor="let pageNo of pageNumbers"
+                    [class.active]="pageNo === page"
+                  >
+                    <button
+                      class="page-link"
+                      type="button"
+                      (click)="goToPage(pageNo)"
+                    >
+                      {{ pageNo + 1 }}
+                    </button>
+                  </li>
+
+                  <li
+                    class="page-item"
+                    [class.disabled]="page >= totalPages - 1"
+                  >
+                    <button
+                      class="page-link"
+                      type="button"
+                      (click)="goToPage(page + 1)"
+                    >
+                      Next
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
           </div>
         </div>
       </div>

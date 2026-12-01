@@ -42,8 +42,16 @@ export class ClassroomService {
     }
   }
 
-  GetAllClassrooms(): Observable<any> {
-    return this.http.get(this.baseUrl);
+  GetAllClassrooms(page?: number, size?: number): Observable<any> {
+    if (page === undefined || size === undefined) {
+      return this.http.get(this.baseUrl);
+    }
+    return this.http.get(this.baseUrl, {
+      params: {
+        page: page.toString(),
+        size: size.toString(),
+      },
+    });
   }
 
   GetClassroomById(ID: any): Observable<any> {

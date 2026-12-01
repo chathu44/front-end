@@ -83,6 +83,17 @@ export class MealPlanComponent implements OnInit {
   canCreate = false;
   canUpdate = false;
   canDelete = false;
+  planPage = 0;
+  planPageSize = 5;
+  planTotalPages = 0;
+  planTotalElements = 0;
+  planPageSizeOptions = [5, 10, 20];
+
+  recordPage = 0;
+  recordPageSize = 5;
+  recordTotalPages = 0;
+  recordTotalElements = 0;
+  recordPageSizeOptions = [5, 10, 20];
 
   constructor(
     private mealPlanService: MealPlanService,
@@ -330,6 +341,14 @@ export class MealPlanComponent implements OnInit {
     }
     const today = new Date();
     const todayDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    if (this.ateMealValue !== 'true' && this.ateMealValue !== 'false') {
+      swal(
+        'Required field',
+        'Select whether the child ate the meal.',
+        'warning',
+      );
+      return;
+    }
     if (String(this.mealRecordObj.mealDate ?? '') > todayDate) {
       swal(
         'Validation error',
@@ -367,7 +386,7 @@ export class MealPlanComponent implements OnInit {
       notes: this.mealRecordObj.notes?.trim() || '',
       child: this.selectedChildId,
       mealPlan: this.selectedMealPlanId,
-      ateMeal: this.ateMealValue === '' ? null : this.ateMealValue === 'true',
+      ateMeal: this.ateMealValue === 'true',
     };
 
     this.savingRecord = true;
@@ -503,22 +522,33 @@ export class MealPlanComponent implements OnInit {
 
   private loadClassrooms(): void {
     this.allClassroomList$ = forkJoin({
-      classrooms: this.mealPlanService.GetAllClassroomList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      classrooms: this.mealPlanService
+        .GetAllClassroomList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).pipe(
-      map(({ classrooms, statuses }: { classrooms: any[]; statuses: any[] }) => {
-        // Include every classroom in the table filter, including Closed ones.
-        // The form dropdown below still excludes Closed classrooms.
-        this.allClassroomFilterOptions = classrooms.map((room: any) => ({ ...room }));
-        return classrooms.filter((room: any) => isOpenOrFullRecord(room, statuses));
-      }),
+      map(
+        ({ classrooms, statuses }: { classrooms: any[]; statuses: any[] }) => {
+          this.allClassroomFilterOptions = classrooms.map((room: any) => ({
+            ...room,
+          }));
+          return classrooms.filter((room: any) =>
+            isOpenOrFullRecord(room, statuses),
+          );
+        },
+      ),
       map((items: any[]) =>
         items.map((room: any) => ({
           ...room,
-          dropdownLabel: [room.roomName || room.classroomName || room.classroomCode || `Classroom #${room.id}`, room.roomCode]
-            .filter(Boolean).join(' · '),
+          dropdownLabel: [
+            room.roomName ||
+              room.classroomName ||
+              room.classroomCode ||
+              `Classroom #${room.id}`,
+            room.roomCode,
+          ]
+            .filter(Boolean)
+            .join(' · '),
         })),
       ),
       shareReplay({ bufferSize: 1, refCount: false }),
@@ -534,14 +564,16 @@ export class MealPlanComponent implements OnInit {
 
   private loadChildren(): void {
     this.allChildList$ = forkJoin({
-      children: this.mealRecordService.GetAllChildList().pipe(
-        map((response: any) => unwrapApiList(response)),
-      ),
+      children: this.mealRecordService
+        .GetAllChildList()
+        .pipe(map((response: any) => unwrapApiList(response))),
       statuses: this.getStatusLookup(),
     }).pipe(
       map(({ children, statuses }: { children: any[]; statuses: any[] }) => {
         this.allChildFilterOptions = children.filter((child: any) => {
-          const statusName = normalizeLookupName(resolveRecordStatusName(child, statuses));
+          const statusName = normalizeLookupName(
+            resolveRecordStatusName(child, statuses),
+          );
           return ['active', 'withdrawn', 'graduated'].includes(statusName);
         });
         return children.filter((child: any) => isActiveRecord(child, statuses));
@@ -565,6 +597,7 @@ export class MealPlanComponent implements OnInit {
 
   loadMealPlans(): void {
     this.loadingPlans = true;
+
     this.allMealPlanList$ = this.mealPlanService.GetAllMealPlans().pipe(
       map((response: any) => unwrapApiList(response)),
       map((items: any[]) =>
@@ -575,34 +608,79 @@ export class MealPlanComponent implements OnInit {
       ),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
+
     this.allMealPlanList$.subscribe({
       next: (items: any[]) => {
-        this.mealPlans = items;
         this.allMealPlanList = items;
-        this.loadingPlans = false;
       },
       error: (error: any) => {
-        this.loadingPlans = false;
-        this.mealPlans = [];
         this.allMealPlanList = [];
         swal('Unable to load meal plans', this.errorMessage(error), 'error');
       },
     });
+
+    this.mealPlanService
+      .GetAllMealPlans(this.planPage, this.planPageSize)
+      .subscribe({
+        next: (response: any) => {
+          const list = unwrapApiList(response);
+          const totalPages = response?.data?.totalPages || 0;
+          if (
+            list.length === 0 &&
+            this.planPage > 0 &&
+            this.planPage >= totalPages
+          ) {
+            this.planPage = Math.max(totalPages - 1, 0);
+            this.loadMealPlans();
+            return;
+          }
+          this.mealPlans = list;
+          this.planPage = response?.data?.page ?? this.planPage;
+          this.planTotalPages = totalPages;
+          this.planTotalElements = response?.data?.totalElements || 0;
+          this.loadingPlans = false;
+        },
+        error: (error: any) => {
+          this.loadingPlans = false;
+          this.mealPlans = [];
+          swal('Unable to load meal plans', this.errorMessage(error), 'error');
+        },
+      });
   }
 
   loadMealRecords(): void {
     this.loadingRecords = true;
-    this.mealRecordService.GetAllMealRecords().subscribe({
-      next: (response) => {
-        this.mealRecords = this.extractList(response);
-        this.loadingRecords = false;
-      },
-      error: (error) => {
-        this.loadingRecords = false;
-        this.mealRecords = [];
-        swal('Unable to load meal records', this.errorMessage(error), 'error');
-      },
-    });
+    this.mealRecordService
+      .GetAllMealRecords(this.recordPage, this.recordPageSize)
+      .subscribe({
+        next: (response: any) => {
+          const list = this.extractList(response);
+          const totalPages = response?.data?.totalPages || 0;
+          if (
+            list.length === 0 &&
+            this.recordPage > 0 &&
+            this.recordPage >= totalPages
+          ) {
+            this.recordPage = Math.max(totalPages - 1, 0);
+            this.loadMealRecords();
+            return;
+          }
+          this.mealRecords = list;
+          this.recordPage = response?.data?.page ?? this.recordPage;
+          this.recordTotalPages = totalPages;
+          this.recordTotalElements = response?.data?.totalElements || 0;
+          this.loadingRecords = false;
+        },
+        error: (error: any) => {
+          this.loadingRecords = false;
+          this.mealRecords = [];
+          swal(
+            'Unable to load meal records',
+            this.errorMessage(error),
+            'error',
+          );
+        },
+      });
   }
 
   private newMealPlan(): MealPlanRepresentation {
@@ -676,5 +754,47 @@ export class MealPlanComponent implements OnInit {
 
   private scrollToForm(): void {
     scrollPageToTop();
+  }
+
+  goToPlanPage(nextPage: number): void {
+    if (
+      nextPage < 0 ||
+      nextPage >= this.planTotalPages ||
+      nextPage === this.planPage
+    )
+      return;
+    this.planPage = nextPage;
+    this.loadMealPlans();
+  }
+
+  changePlanPageSize(event: Event): void {
+    this.planPageSize = Number((event.target as HTMLSelectElement).value);
+    this.planPage = 0;
+    this.loadMealPlans();
+  }
+
+  get planPageNumbers(): number[] {
+    return Array.from({ length: this.planTotalPages }, (_, index) => index);
+  }
+
+  goToRecordPage(nextPage: number): void {
+    if (
+      nextPage < 0 ||
+      nextPage >= this.recordTotalPages ||
+      nextPage === this.recordPage
+    )
+      return;
+    this.recordPage = nextPage;
+    this.loadMealRecords();
+  }
+
+  changeRecordPageSize(event: Event): void {
+    this.recordPageSize = Number((event.target as HTMLSelectElement).value);
+    this.recordPage = 0;
+    this.loadMealRecords();
+  }
+
+  get recordPageNumbers(): number[] {
+    return Array.from({ length: this.recordTotalPages }, (_, index) => index);
   }
 }
